@@ -277,8 +277,8 @@ export async function install({ THREE, renderer, scene, camera, lowPower = false
     if (t < settleUntil) { winStart = t; winFrames = 0; return; }
     if (t - winStart < 2000) return;
     const fps = winFrames * 1000 / (t - winStart); winStart = t; winFrames = 0;
-    if (fps < 27 && quality > 0) { quality--; applyQuality(); settleUntil = t + 1500; }
-    else if (fps > 56 && quality < 3 && quality >= 2 && passes.ao) { quality++; applyQuality(); settleUntil = t + 1500; }
+    if (fps < 22 && quality > 0) { quality--; applyQuality(); settleUntil = t + 1500; }
+    else if (fps > 50 && quality < 3 && quality >= 2 && passes.ao) { quality++; applyQuality(); settleUntil = t + 1500; }
   }
 
   function render(dt = 1 / 60) {
