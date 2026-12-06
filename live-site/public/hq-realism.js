@@ -167,7 +167,7 @@ export async function install({ THREE, renderer, scene, camera, lowPower = false
   const sunOffset = sun ? sun.position.clone().normalize().multiplyScalar(14) : null;
 
   // ---------- 5. dust in the sunlight ----------
-  const N = hi ? 1400 : 380, BOX = new THREE.Vector3(12, 3.4, 20);
+  const N = hi ? 1100 : 320, BOX = new THREE.Vector3(12, 3.4, 20);
   const dustPos = new Float32Array(N * 3), dustSeed = new Float32Array(N);
   for (let i = 0; i < N; i++) { dustPos[i * 3] = Math.random() * BOX.x; dustPos[i * 3 + 1] = Math.random() * BOX.y; dustPos[i * 3 + 2] = Math.random() * BOX.z; dustSeed[i] = Math.random(); }
   const dg = new THREE.BufferGeometry();
@@ -182,9 +182,9 @@ export async function install({ THREE, renderer, scene, camera, lowPower = false
         p = mod(p - o, uBox) + o;
         vec4 mv = modelViewMatrix * vec4(p,1.0);
         float d = -mv.z; vA = smoothstep(.3, 1.5, d) * (1.0 - smoothstep(6.0, 11.0, d)) * (.35 + .65*seed);
-        gl_PointSize = uPix * (1.2 + seed*2.2) * (6.0 / max(d, .5));
+        gl_PointSize = uPix * (.7 + seed*1.3) * (3.2 / max(d, .8));
         gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord-.5); if(r>.5) discard; gl_FragColor = vec4(1.0,.86,.62, vA*.55*(1.0-r*2.0)); }`
+    fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord-.5); if(r>.5) discard; gl_FragColor = vec4(1.0,.86,.62, vA*.42*(1.0-r*2.0)); }`
   }));
   dust.frustumCulled = false; dust.userData.__fx = true; dust.raycast = () => {}; scene.add(dust);
 
@@ -256,14 +256,29 @@ export async function install({ THREE, renderer, scene, camera, lowPower = false
 
   // ---------- 8. per-frame ----------
   const ray = new THREE.Raycaster(); ray.far = 25; const center = new THREE.Vector2(0, 0);
-  let focus = 4, frameN = 0, slowFor = 0, fpsAvg = 60, quality = 3;
+  let focus = 4, frameN = 0;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function degrade() {                           // keep it smooth on slower laptops
-    quality--;
-    if (quality === 2 && passes.ao) passes.ao.enabled = false;
-    else if (quality === 1 && passes.bokeh) passes.bokeh.enabled = false;
-    else if (quality === 0) { renderer.shadowMap.enabled = false; renderer.setPixelRatio(1); if (composer) composer.setPixelRatio(1); }
+  // Adaptive quality. 3 = everything, 2 = no AO (start here), 1 = no depth of field,
+  // 0 = no shadows and 1x resolution. Measured on wall-clock time, so a slow GPU steps
+  // down within a few seconds and a fast one steps up to full ambient occlusion.
+  let quality = composer ? 2 : 0, winStart = performance.now(), winFrames = 0, settleUntil = performance.now() + 2500;
+  function applyQuality() {
+    if (passes.ao) passes.ao.enabled = quality >= 3;
+    if (passes.bokeh) passes.bokeh.enabled = quality >= 2;
+    const shadows = hi && quality >= 1;
+    if (renderer.shadowMap.enabled !== shadows) { renderer.shadowMap.enabled = shadows; upgraded.forEach(m => m.needsUpdate = true); }
+    if (sun) sun.castShadow = shadows;
+    if (quality === 0 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); if (composer) composer.setPixelRatio(1); }
+  }
+  applyQuality();
+  function adapt() {
+    const t = performance.now(); winFrames++;
+    if (t < settleUntil) { winStart = t; winFrames = 0; return; }
+    if (t - winStart < 2000) return;
+    const fps = winFrames * 1000 / (t - winStart); winStart = t; winFrames = 0;
+    if (fps < 27 && quality > 0) { quality--; applyQuality(); settleUntil = t + 1500; }
+    else if (fps > 56 && quality < 3 && quality >= 2 && passes.ao) { quality++; applyQuality(); settleUntil = t + 1500; }
   }
 
   function render(dt = 1 / 60) {
@@ -271,9 +286,7 @@ export async function install({ THREE, renderer, scene, camera, lowPower = false
     const t = U.time.value;
     if (frameN % 90 === 0) sweep(scene);         // new visitors' avatars etc.
 
-    // adaptive quality
-    if (dt > 0) fpsAvg += (1 / dt - fpsAvg) * .05;
-    if (quality > 0 && frameN > 120) { slowFor = fpsAvg < 42 ? slowFor + dt : 0; if (slowFor > 2.5) { degrade(); slowFor = 0; fpsAvg = 60; } }
+    if (composer) adapt();
 
     // light shafts breathe
     for (const s of shafts) s.m.opacity = s.base * (.78 + .22 * Math.sin(t * .35 + s.seed) * Math.sin(t * .17 + s.seed * 2.3));
