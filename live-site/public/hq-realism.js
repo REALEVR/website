@@ -272,13 +272,15 @@ export async function install({ THREE, renderer, scene, camera, lowPower = false
     if (quality === 0 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); if (composer) composer.setPixelRatio(1); }
   }
   applyQuality();
+  let lastT = performance.now();
   function adapt() {
-    const t = performance.now(); winFrames++;
-    if (t < settleUntil) { winStart = t; winFrames = 0; return; }
+    const t = performance.now(), gap = t - lastT; lastT = t; winFrames++;
+    // a hidden or throttled tab is not a slow GPU: start a fresh window after any pause
+    if (t < settleUntil || gap > 250 || document.hidden) { winStart = t; winFrames = 0; return; }
     if (t - winStart < 2000) return;
     const fps = winFrames * 1000 / (t - winStart); winStart = t; winFrames = 0;
     if (fps < 22 && quality > 0) { quality--; applyQuality(); settleUntil = t + 1500; }
-    else if (fps > 50 && quality < 3 && quality >= 2 && passes.ao) { quality++; applyQuality(); settleUntil = t + 1500; }
+    else if (fps > 50 && quality < (passes.ao ? 3 : 2)) { quality++; applyQuality(); settleUntil = t + 1500; }
   }
 
   function render(dt = 1 / 60) {
