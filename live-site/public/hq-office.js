@@ -16,9 +16,10 @@ const PATH = [
   { k: [V(3.2, 1.65, 1.9), V(-1.0, 1.0, -2.6)], zone: 0 },                // 01 reception: the whole studio
   { k: [V(2.4, 1.5, 0.85), V(0.5, 1.12, 0.45)], zone: 1 },                  // 02 360° tours: the curved monitor
   { k: [V(2.45, 1.48, -1.55), V(0.65, 0.95, -1.9)], zone: 2 },              // 03 scanning: tablets & capture rig
-  { k: [V(2.6, 1.62, -3.6), V(-0.4, 0.75, -4.6)], zone: 3 },                // 04 VR & AR: the open play space
+  { k: [V(2.55, 1.5, -3.35), V(0.85, 0.82, -2.3)], zone: 3 },               // 04 VR & AR: headset on the desk, play space behind
   { k: [V(2.3, 1.62, -2.95), V(4.1, 1.8, -1.78)], zone: 4 },                // 05 heritage: the painting on the brick wall
-  { k: [V(0.7, 1.62, -4.3), V(0.6, 1.55, -6.2)], zone: 5 },                 // 06 estates: the view over the city
+  { k: [V(2.75, 1.58, -0.75), V(4.07, 1.5, 0.85)], zone: 5 },               // 06 estates: the wall TV running the tours
+  { k: [V(2.6, 1.62, -3.9), V(-1.0, 1.4, -4.6)] },
   { k: [V(-2.6, 1.62, -3.7), V(-2.4, 1.4, -1.0)] },
   { k: [V(-2.45, 1.48, -2.15), V(-0.45, 0.95, -1.9)], zone: 6 },            // 07 AI: the laptop station
   { k: [V(-2.75, 1.6, 0.85), V(-4.2, 1.55, 1.1)], zone: 7 },                // 08 art works: framed piece on the side wall
@@ -61,69 +62,112 @@ const PROJECTS = [
   ['XENSION ART SPACE', 'Xension Art Space', 'xension-art-space', 'Art & galleries'],
 ];
 
-// The window walls, glass plane in metres: where the project screens hang (just inside the glass).
-const WINDOW_WALLS = [
-  { axis: 'z', at: -5.95, from: -3.81, to: 3.78, y0: .76, y1: 2.58, rows: 2, face: 0 },             // back wall
-  { axis: 'x', at: -4.15, from: -5.57, to: 0.5, y0: .74, y1: 2.6, rows: 2, face: Math.PI / 2 },     // left, long
-  { axis: 'x', at: -4.13, from: 1.8, to: 3.94, y0: .35, y1: 2.55, rows: 3, face: Math.PI / 2 },     // left, by the entrance
-  { axis: 'x', at: 4.14, from: -5.56, to: -3.08, y0: .3, y1: 2.6, rows: 3, face: -Math.PI / 2 },    // right
-];
-const CARD_W = 512, CARD_H = 340, GAP = .06;
+// Real work, shown the way a working studio shows it: a wall TV cycling through every tour,
+// framed prints of a few, the desk monitors on live projects, and VR headsets on the desks.
+const thumbURL = pr => '/' + encodeURI(pr[0]) + '/thumbnail.png';
+const loadImg = src => new Promise(res => { const i = new Image(); i.decoding = 'async'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 
-function projectCard(THREE, pr) {
-  const c = document.createElement('canvas'); c.width = CARD_W; c.height = CARD_H; const x = c.getContext('2d');
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const draw = img => {
-    x.fillStyle = '#0d0f13'; x.fillRect(0, 0, CARD_W, CARD_H);
-    if (img) x.drawImage(img, 0, 0, CARD_W, 288);
-    x.fillStyle = '#0d0f13'; x.fillRect(0, 288, CARD_W, 52);
-    x.fillStyle = '#f2a541'; x.fillRect(0, 288, 6, 52);
-    x.fillStyle = '#ffffff'; x.font = '600 21px system-ui, sans-serif'; x.textBaseline = 'middle'; x.fillText(pr[1], 18, 306, CARD_W - 120);
-    x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '13px system-ui, sans-serif'; x.fillText(pr[3].toUpperCase() + '  ·  360° TOUR', 18, 327);
-    x.fillStyle = '#5fe3ff'; x.font = '600 13px system-ui, sans-serif'; x.textAlign = 'right'; x.fillText('OPEN ▸', CARD_W - 16, 316); x.textAlign = 'left';
-    tex.needsUpdate = true;
+function canvasTex(THREE, w, h, flipY = true) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = flipY; t.anisotropy = 4;
+  return { c, x: c.getContext('2d'), t };
+}
+
+// 1. wall TV on the brick wall: every project in turn, with a lower-third title
+function wallTV(THREE) {
+  const g = new THREE.Group(); g.name = 'hqTV';
+  const bezel = new THREE.Mesh(new THREE.BoxGeometry(.035, .84, 1.47), new THREE.MeshStandardMaterial({ color: 0x0a0a0b, roughness: .35, metalness: .3 }));
+  const T = canvasTex(THREE, 1024, 576);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.43, .805), new THREE.MeshBasicMaterial({ map: T.t, toneMapped: true }));
+  screen.rotation.y = -Math.PI / 2; screen.position.x = -.019;
+  g.add(bezel, screen); g.position.set(4.075, 1.5, .85);
+  let i = 0, img = null;
+  const draw = () => {
+    const pr = PROJECTS[i], x = T.x;
+    x.fillStyle = '#000'; x.fillRect(0, 0, 1024, 576);
+    if (img) x.drawImage(img, 0, 0, 1024, 576);
+    const grd = x.createLinearGradient(0, 420, 0, 576); grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(0,0,0,.75)');
+    x.fillStyle = grd; x.fillRect(0, 400, 1024, 176);
+    x.fillStyle = '#fff'; x.font = '600 34px system-ui, sans-serif'; x.fillText(pr[1], 40, 512);
+    x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '20px system-ui, sans-serif'; x.fillText(pr[3] + '  ·  360° virtual tour by REALEVR', 40, 545);
+    x.fillStyle = 'rgba(255,255,255,.5)'; x.font = '18px system-ui, sans-serif'; x.textAlign = 'right'; x.fillText((i + 1) + ' / ' + PROJECTS.length, 990, 545); x.textAlign = 'left';
+    T.t.needsUpdate = true;
   };
-  draw(null);
-  const img = new Image(); img.decoding = 'async';
-  img.onload = () => draw(img); img.src = '/' + encodeURI(pr[0]) + '/thumbnail.png';
-  return tex;
+  const next = async () => { img = await loadImg(thumbURL(PROJECTS[i])); draw(); };
+  next(); setInterval(() => { i = (i + 1) % PROJECTS.length; next(); }, 6000);
+  screen.userData = { __fx: true, project: () => PROJECTS[i] };
+  g.traverse(o => { o.userData.__fx = true; });
+  return { group: g, clickable: screen };
 }
 
-function projectWall(THREE) {
-  const g = new THREE.Group(); g.name = 'hqProjects'; const panels = [];
-  let n = 0;
-  for (const w of WINDOW_WALLS) {
-    const H = w.y1 - w.y0, W = w.to - w.from;
-    const h = (H - (w.rows + 1) * GAP) / w.rows, pw = h * CARD_W / CARD_H;
-    const cols = Math.max(1, Math.floor((W - GAP) / (pw + GAP)));
-    const used = cols * pw + (cols - 1) * GAP, start = w.from + (W - used) / 2 + pw / 2;
-    for (let r = 0; r < w.rows; r++) for (let c = 0; c < cols && n < PROJECTS.length; c++, n++) {
-      const pr = PROJECTS[n];
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, h), new THREE.MeshBasicMaterial({ map: projectCard(THREE, pr) }));
-      const along = start + c * (pw + GAP), y = w.y1 - GAP - h / 2 - r * (h + GAP);
-      if (w.axis === 'z') m.position.set(along, y, w.at); else m.position.set(w.at, y, along);
-      m.rotation.y = w.face; m.userData = { __fx: true, project: pr };
-      g.add(m); panels.push(m);
-    }
+// 2. framed prints with a small caption plaque, like an agency's portfolio wall
+const PRINTS = [
+  { p: 'SSEMAGULU MUSEUM', pos: [-4.08, 1.55, 1.1], ry: Math.PI / 2, w: .9 },          // side wall between the windows
+  { p: 'NIIH', pos: [-1.975, 1.6, 2.35], ry: -Math.PI / 2, w: .8 },                    // partition, facing the entrance corner
+  { p: 'CADENZA RESIDENCE', pos: [-1.975, 1.6, 3.55], ry: -Math.PI / 2, w: .8 },
+];
+function prints(THREE) {
+  const g = new THREE.Group(); g.name = 'hqPrints'; const clickable = [];
+  for (const d of PRINTS) {
+    const pr = PROJECTS.find(q => q[0] === d.p); const h = d.w * 288 / 512 + .14;
+    const T = canvasTex(THREE, 640, Math.round(640 * h / d.w));
+    const draw = img => { const x = T.x, W = T.c.width, H = T.c.height, m = 34;
+      x.fillStyle = '#f4f1ea'; x.fillRect(0, 0, W, H);
+      if (img) x.drawImage(img, m, m, W - 2 * m, (W - 2 * m) * 288 / 512);
+      x.fillStyle = '#2b2b2b'; x.font = '600 20px system-ui, sans-serif'; x.fillText(pr[1], m, H - 40);
+      x.fillStyle = '#777'; x.font = '15px system-ui, sans-serif'; x.fillText('360° virtual tour · REALEVR', m, H - 18);
+      T.t.needsUpdate = true; };
+    draw(null); loadImg(thumbURL(pr)).then(draw);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(d.w + .05, h + .05, .03), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .45 }));
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(d.w, h), new THREE.MeshStandardMaterial({ map: T.t, roughness: .7, emissive: 0xffffff, emissiveMap: T.t, emissiveIntensity: .45 }));
+    art.position.z = .016;
+    const f = new THREE.Group(); f.add(frame, art); f.position.set(...d.pos); f.rotation.y = d.ry;
+    art.userData = { project: () => pr }; clickable.push(art); g.add(f);
   }
-  return { group: g, panels };
+  g.traverse(o => { o.userData.__fx = true; });
+  return { group: g, clickable };
 }
 
-// the desk screens cycle through the projects too
+// 3. VR headsets (Quest-style) resting on the desks
+function headset(THREE) {
+  const g = new THREE.Group();
+  const shell = new THREE.MeshStandardMaterial({ color: 0xeeeeec, roughness: .55 });
+  const face = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: .25, metalness: .2 });
+  const strapM = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: .8 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.19, .1, .085), shell);
+  const front = new THREE.Mesh(new THREE.BoxGeometry(.175, .085, .01), face); front.position.z = .046;
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(.17, .08, .03), strapM); pad.position.z = -.055;
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(.1, .008, 6, 24, Math.PI), strapM);
+  strap.rotation.x = Math.PI / 2; strap.rotation.z = Math.PI; strap.position.z = -.06; strap.scale.set(1, 1.35, 1);
+  for (const sx of [-1, 1]) { const cam = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .004, 12), face); cam.rotation.x = Math.PI / 2; cam.position.set(sx * .06, -.025, .052); g.add(cam); }
+  g.add(body, front, pad, strap);
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(.14, 24), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: .28, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -.049; shadow.scale.set(1.2, .8, 1); g.add(shadow);
+  g.traverse(o => { o.userData.__fx = true; });
+  return g;
+}
+function headsets(THREE) {
+  const g = new THREE.Group(); g.name = 'hqHeadsets';
+  for (const [x, z, ry] of [[.85, -2.3, -2.4], [-.95, -.35, .5], [-.7, -1.15, 2.6]]) {
+    const h = headset(THREE); h.position.set(x, .812, z); h.rotation.y = ry; g.add(h);
+  }
+  return g;
+}
+
+// 4. desk monitors, laptops and tablets show live projects, changing now and then
 function projectScreens(THREE, root) {
   const screens = [];
   root.traverse(o => { if (o.isMesh && /SCREEN|Wallpaper/.test(o.material.name || '')) screens.push(o.material); });
-  const cards = PROJECTS.map(pr => null);
-  let k = 0;
-  const show = () => screens.forEach((m, i) => {
-    const j = (k + i * 5) % PROJECTS.length;
-    if (!cards[j]) { cards[j] = projectCard(THREE, PROJECTS[j]); cards[j].flipY = false; }
-    m.map = cards[j]; m.emissiveMap = cards[j]; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .9; m.needsUpdate = true;
+  let k = 3;
+  const show = () => screens.forEach(async (m, i) => {
+    const img = await loadImg(thumbURL(PROJECTS[(k + i * 5) % PROJECTS.length])); if (!img) return;
+    const T = canvasTex(THREE, 512, 288, false); T.x.drawImage(img, 0, 0, 512, 288);
+    m.map = T.t; m.emissiveMap = T.t; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .85; m.needsUpdate = true;
   });
-  show(); setInterval(() => { k = (k + 1) % PROJECTS.length; show(); }, 7000);
+  show(); setInterval(() => { k = (k + 1) % PROJECTS.length; show(); }, 20000);
 }
 
-function clickToOpen(THREE, camera, dom, panels) {
+function clickToOpen(THREE, camera, dom, targets) {
   if (!camera || !dom) return;
   const ray = new THREE.Raycaster(), v = new THREE.Vector2(); let down = null;
   dom.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
@@ -131,8 +175,8 @@ function clickToOpen(THREE, camera, dom, panels) {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || performance.now() - down[2] > 450) return;
     const r = dom.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(v, camera);
-    const hit = ray.intersectObjects(panels, false)[0];
-    if (hit && hit.distance < 7) window.open('/projects/' + hit.object.userData.project[2], '_blank', 'noopener');
+    const hit = ray.intersectObjects(targets, false)[0];
+    if (hit && hit.distance < 7) window.open('/projects/' + hit.object.userData.project()[2], '_blank', 'noopener');
   });
 }
 
@@ -167,7 +211,7 @@ function dressMaterials(THREE, root) {
     o.userData.__fx = true;                 // the realism layer leaves these materials alone
     const m = o.material; const n = m.name || '';
     if (/Window_Glass/.test(n)) {
-      m.color = new THREE.Color(0x07080a); m.transparent = false; m.opacity = 1; m.roughness = .12; m.metalness = 0; m.envMapIntensity = .8;   // blacked-out glass: the project screens are the view
+      m.color = new THREE.Color(0xe8ecee); m.emissive = new THREE.Color(0xf1efe9); m.emissiveIntensity = .6; m.transparent = false; m.opacity = 1; m.roughness = 1; m.metalness = 0;   // frosted glass: soft daylight, no outside view
       o.castShadow = false; o.receiveShadow = false; return;
     }
     if (/light_emission|Light_emission/i.test(n)) { m.emissive = new THREE.Color(0xfff1dc); m.emissiveIntensity = 3; }
@@ -178,27 +222,6 @@ function dressMaterials(THREE, root) {
   });
 }
 
-
-function artPiece(THREE) {     // a framed canvas for the Art Works stop (the side wall between the windows)
-  const c = document.createElement('canvas'); c.width = 512; c.height = 384; const x = c.getContext('2d');
-  const sky = x.createLinearGradient(0, 0, 0, 384); sky.addColorStop(0, '#f6b26b'); sky.addColorStop(.55, '#e06c3c'); sky.addColorStop(1, '#5b2a1d');
-  x.fillStyle = sky; x.fillRect(0, 0, 512, 384);
-  x.fillStyle = '#ffd98a'; x.beginPath(); x.arc(330, 170, 46, 0, Math.PI * 2); x.fill();
-  const hill = (y, a, col) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, 384); for (let i = 0; i <= 512; i += 8) x.lineTo(i, y + Math.sin(i * a) * 22 + Math.sin(i * a * 2.7) * 9); x.lineTo(512, 384); x.fill(); };
-  hill(230, .012, '#7a3b26'); hill(275, .017, '#4e2a1e'); hill(320, .022, '#2b1a14');
-  x.fillStyle = '#1c120e';                                   // umbrella acacias on the ridge
-  for (const [tx, ty, s] of [[90, 262, 1], [150, 270, .7], [420, 300, 1.2]]) {
-    x.fillRect(tx - 2 * s, ty - 30 * s, 4 * s, 34 * s); x.beginPath(); x.ellipse(tx, ty - 32 * s, 34 * s, 9 * s, 0, 0, Math.PI * 2); x.fill();
-  }
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const g = new THREE.Group(); g.name = 'hqArt';
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(.05, .86, 1.12), new THREE.MeshStandardMaterial({ color: 0x15110e, roughness: .5 }));
-  const canvas = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .75), new THREE.MeshStandardMaterial({ map: tex, roughness: .8, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .55 }));
-  canvas.rotation.y = Math.PI / 2; canvas.position.x = .03;
-  g.add(frame, canvas); g.position.set(-4.08, 1.55, 1.1);
-  g.traverse(o => { if (o.isMesh) { o.userData.__fx = true; o.castShadow = true; o.receiveShadow = true; } });
-  return g;
-}
 
 function lights(THREE, root) {
   const g = new THREE.Group(); g.name = 'hqLights';
@@ -238,16 +261,16 @@ export async function load({ THREE, scene, camera, renderer, onProgress }) {
   // retire the procedural building (it stays in memory, out of the render)
   for (const o of [...scene.children]) if (!o.isCamera) scene.remove(o);
   scene.fog = null;
-  scene.background = new THREE.Color(0x07080a);
+  scene.background = new THREE.Color(0xe8ecee);
 
   const root = new THREE.Group(); root.name = 'hqOffice';
   dressMaterials(THREE, gltf.scene);
   if (lm) applyLightmap(THREE, gltf.scene, lm);
   else lights(THREE, root);                          // no bake: fall back to real-time lights
-  const wall = projectWall(THREE);
-  root.add(gltf.scene, artPiece(THREE), wall.group);
+  const tv = wallTV(THREE), pr = prints(THREE);
+  root.add(gltf.scene, tv.group, pr.group, headsets(THREE));
   projectScreens(THREE, gltf.scene);
-  clickToOpen(THREE, camera, renderer && renderer.domElement, wall.panels);
+  clickToOpen(THREE, camera, renderer && renderer.domElement, [tv.clickable, ...pr.clickable]);
   scene.add(root);
   credit();
 
