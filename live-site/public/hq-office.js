@@ -3,7 +3,10 @@
 // the procedural office.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const MODEL_URL = '/office.glb.gz';
+const MODEL_URL = '/office-baked.glb.gz';
+const LIGHTMAP_URL = '/office-lightmap.webp';
+const PANO_URL = '/office-outside.webp';   // Cycles 360° of the view from the windows
+const LIGHTMAP_SCALE = 9.81;   // set from the bake (encode_lightmap.py writes it)
 const CREDIT_HTML = 'Office model: <a href="https://sketchfab.com/3d-models/studio-office-interior-8a43d357b98b4f7aadba6946d812869a" target="_blank" rel="noopener">“Studio Office Interior”</a> by <a href="https://sketchfab.com/arunvallikod" target="_blank" rel="noopener">Arun Babu</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
 
 // Camera keyframes [position, look target] in the model's own metres.
@@ -65,7 +68,12 @@ function skyDome(THREE) {
         if (h < hill && h > -.02) c = mix(vec3(.36,.45,.3), c, smoothstep(hill-.02, hill, h)*.6);
         gl_FragColor = vec4(c, 1.); }`
   });
-  const s = new THREE.Mesh(g, m); s.name = 'hqSky'; s.renderOrder = -1; s.userData.__fx = true; s.raycast = () => {};
+  const s = new THREE.Mesh(g, m); s.name = 'hqSky';
+  new THREE.TextureLoader().load(PANO_URL, t => {          // swap the painted sky for the rendered panorama
+    t.colorSpace = THREE.SRGBColorSpace;
+    s.material = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false });
+    s.scale.x = -1; s.rotation.y = -Math.PI / 2; s.position.set(0, 1.6, -1);
+  }); s.renderOrder = -1; s.userData.__fx = true; s.raycast = () => {};
   return s;
 }
 
@@ -101,7 +109,7 @@ function artPiece(THREE) {     // a framed canvas for the Art Works stop (the si
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const g = new THREE.Group(); g.name = 'hqArt';
   const frame = new THREE.Mesh(new THREE.BoxGeometry(.05, .86, 1.12), new THREE.MeshStandardMaterial({ color: 0x15110e, roughness: .5 }));
-  const canvas = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .75), new THREE.MeshStandardMaterial({ map: tex, roughness: .8 }));
+  const canvas = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .75), new THREE.MeshStandardMaterial({ map: tex, roughness: .8, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .55 }));
   canvas.rotation.y = Math.PI / 2; canvas.position.x = .03;
   g.add(frame, canvas); g.position.set(-4.08, 1.55, 1.1);
   g.traverse(o => { if (o.isMesh) { o.userData.__fx = true; o.castShadow = true; o.receiveShadow = true; } });
@@ -122,8 +130,25 @@ function lights(THREE, root) {
   return sun;
 }
 
+function loadLightmap(THREE) {
+  return new Promise(res => new THREE.TextureLoader().load(LIGHTMAP_URL, t => { t.channel = 1; t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; res(t); }, undefined, () => res(null)));
+}
+
+// Path-traced (Cycles) light, baked: every surface gets the sun, sky bounce and lamp light it
+// would get in a full render. Real-time lights are then only needed for things that move.
+function applyLightmap(THREE, root, lm) {
+  const lm2 = lm.clone(); lm2.channel = 2;              // meshes that already use a 2nd UV set keep the lightmap on the 3rd
+  root.traverse(o => {
+    if (!o.isMesh || !o.geometry.attributes.uv1) return;
+    const m = o.material;
+    if (/Window_Glass/.test(m.name || '')) return;
+    m.lightMap = o.geometry.attributes.uv2 ? lm2 : lm; m.lightMapIntensity = LIGHTMAP_SCALE * Math.PI; m.envMapIntensity = .35; m.needsUpdate = true;
+    o.castShadow = false; o.receiveShadow = false;
+  });
+}
+
 export async function load({ THREE, scene, onProgress }) {
-  const buf = await fetchModel(onProgress);
+  const [buf, lm] = await Promise.all([fetchModel(onProgress), loadLightmap(THREE)]);
   const gltf = await new GLTFLoader().parseAsync(buf, '/');
 
   // retire the procedural building (it stays in memory, out of the render)
@@ -132,8 +157,9 @@ export async function load({ THREE, scene, onProgress }) {
   scene.background = new THREE.Color(0xdfe9ef);
 
   const root = new THREE.Group(); root.name = 'hqOffice';
-  lights(THREE, root);                               // added first: the realism layer's sun is the first DirectionalLight it meets
   dressMaterials(THREE, gltf.scene);
+  if (lm) applyLightmap(THREE, gltf.scene, lm);
+  else lights(THREE, root);                          // no bake: fall back to real-time lights
   root.add(gltf.scene, skyDome(THREE), artPiece(THREE));
   scene.add(root);
   credit();

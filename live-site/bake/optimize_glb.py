@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image
 
 src, dst = sys.argv[1], sys.argv[2]
+KEEP_UV1 = '--keep-uv1' in sys.argv
 d = open(src, 'rb').read()
 clen = struct.unpack_from('<I', d, 12)[0]
 doc = json.loads(d[20:20 + clen]); BIN = d[20 + clen + 8:]
@@ -60,7 +61,7 @@ for mi_, mesh in enumerate(doc['meshes']):
             N = read(A['NORMAL']); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
             n4 = np.zeros((len(N), 4), np.int8); n4[:, :3] = np.round(N * 127).astype(np.int8)
             na['NORMAL'] = add_acc(n4, 5120, 'VEC3', True, stride=4)
-        for k in sorted(mat_texcoords(p.get('material'))):
+        for k in sorted(mat_texcoords(p.get('material')) | ({1, 2} if KEEP_UV1 else set())):
             key = 'TEXCOORD_%d' % k
             if key not in A: continue
             U = read(A[key])
@@ -79,8 +80,14 @@ for mi_, mesh in enumerate(doc['meshes']):
                 p['indices'] = add_acc(I.astype(np.uint32).reshape(-1, 1), 5125, 'SCALAR', target=34963)
     # fold dequantization into the mesh's node: M' = M * T(c) * S(s)
     node = doc['nodes'][mesh_node[mi_]]
-    assert not any(k in node for k in ('translation', 'rotation', 'scale'))
-    M = np.array(node.get('matrix', np.eye(4).ravel(order='F').tolist())).reshape(4, 4, order='F')
+    if any(k in node for k in ('translation', 'rotation', 'scale')):
+        tx, ty, tz = node.pop('translation', [0, 0, 0]); qx, qy, qz, qw = node.pop('rotation', [0, 0, 0, 1]); sx_, sy_, sz_ = node.pop('scale', [1, 1, 1])
+        R = np.array([[1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy - qz * qw), 2 * (qx * qz + qy * qw)],
+                      [2 * (qx * qy + qz * qw), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz - qx * qw)],
+                      [2 * (qx * qz - qy * qw), 2 * (qy * qz + qx * qw), 1 - 2 * (qx * qx + qy * qy)]])
+        M = np.eye(4); M[:3, :3] = R @ np.diag([sx_, sy_, sz_]); M[:3, 3] = [tx, ty, tz]
+    else:
+        M = np.array(node.get('matrix', np.eye(4).ravel(order='F').tolist())).reshape(4, 4, order='F')
     D = np.eye(4); D[:3, :3] *= s; D[:3, 3] = c
     node['matrix'] = (M @ D).ravel(order='F').tolist()
 
