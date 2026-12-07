@@ -5,7 +5,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const MODEL_URL = '/office-baked.glb.gz';
 const LIGHTMAP_URL = '/office-lightmap.webp';
-const PANO_URL = '/office-outside.webp';   // Cycles 360° of the view from the windows
 const LIGHTMAP_SCALE = 9.81;   // set from the bake (encode_lightmap.py writes it)
 const CREDIT_HTML = 'Office model: <a href="https://sketchfab.com/3d-models/studio-office-interior-8a43d357b98b4f7aadba6946d812869a" target="_blank" rel="noopener">“Studio Office Interior”</a> by <a href="https://sketchfab.com/arunvallikod" target="_blank" rel="noopener">Arun Babu</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
 
@@ -29,6 +28,113 @@ const PATH = [
   { k: [V(-3.3, 1.66, -0.8), V(-3.1, 1.6, -4.0)] },
   { k: [V(-3.35, 1.75, -5.2), V(1.4, 1.0, 1.9)], zone: 11 },                // 12 your project: the whole room
 ];
+
+
+// Every REALEVR tour (folder on realevr.com, title, /projects/<slug>, category). The thumbnails sit at /<folder>/thumbnail.png.
+const PROJECTS = [
+  ['CADENZA RESIDENCE', 'Cadenza Residence', 'cadenza-residence', 'Apartments'],
+  ['LA ROSE ROYAL APARTMENTS', 'La Rose Royal Apartments', 'la-rose-royal-apartments', 'Apartments'],
+  ['the OAK TREE APARTMENTS', 'The Oak Tree Apartments', 'the-oak-tree-apartments', 'Apartments'],
+  ['YIHAI APARTMENTS', 'Yihai Apartments', 'yihai-apartments', 'Apartments'],
+  ['NAGURU PEARL APARTMENTS', 'Naguru Pearl Apartments', 'naguru-pearl-apartments', 'Real estate'],
+  ['DIAMONDCOURTS', 'Diamond Courts', 'diamond-courts', 'Real estate'],
+  ['lowehomes', 'Lowe Homes', 'lowe-homes', 'Real estate'],
+  ['2 BHK KIWATULE', 'Kiwatule 2-Bedroom', 'kiwatule-2-bedroom-home', 'Real estate'],
+  ['2 BHK KIWATULE 1', 'Kiwatule 2-Bedroom (1st floor)', 'kiwatule-2-bedroom-1st-floor', 'Real estate'],
+  ['MARYANNE BNB', 'Maryanne 2BR BnB', 'maryanne-2br-bnb', 'Real estate'],
+  ['MARYANNE RENTAL', 'Maryanne 2BR Rental', 'maryanne-2br-rental', 'Real estate'],
+  ['openbookpropertiesshowroom', 'Open Book Properties Showroom', 'open-book-properties-showroom', 'Real estate'],
+  ['openbookpropertiesoffplan', 'Open Book Off-Plan Model', 'open-book-properties-off-plan-model', 'Real estate'],
+  ['openbookpropertiesland', 'Open Book Properties Land', 'open-book-properties-land', 'Real estate'],
+  ['house 1 expo', 'Rentify Expo House 1', 'rentify-expo-house-1', 'Real estate'],
+  ['house 2 expo', 'Rentify Expo House 2', 'rentify-expo-house-2', 'Real estate'],
+  ['kiwatule land', 'Kiwatule Land', 'kiwatule-land', 'Land & sites'],
+  ['Chicken Farm', 'Poultry Farm', 'poultry-farm', 'Land & sites'],
+  ['quarry', 'Quarry Site', 'quarry-site', 'Land & sites'],
+  ['sitevisit', 'Site Visit', 'virtual-site-visit', 'Land & sites'],
+  ['NIIH', 'National ICT Innovation Hub', 'national-ict-innovation-hub', 'Institutions & events'],
+  ['MUSEUMFAIR2026', 'ICOM Museum Fair 2026', 'icom-museum-fair-2026', 'Institutions & events'],
+  ['ARTECH DECOR', 'Artech Decor', 'artech-decor', 'Commercial'],
+  ['MUSEUM OF TECHNOLOGY', 'Museum of Technology (EMOT)', 'museum-of-technology-emot', 'Museums & heritage'],
+  ['SSEMAGULU MUSEUM', 'Ssemagulu Museum', 'ssemagulu-museum', 'Museums & heritage'],
+  ['MUSEUM FAIR', 'ICOM Uganda Museum Fair 2025', 'icom-uganda-museum-fair-2025', 'Museums & heritage'],
+  ['XENSION ART SPACE', 'Xension Art Space', 'xension-art-space', 'Art & galleries'],
+];
+
+// The window walls, glass plane in metres: where the project screens hang (just inside the glass).
+const WINDOW_WALLS = [
+  { axis: 'z', at: -5.95, from: -3.81, to: 3.78, y0: .76, y1: 2.58, rows: 2, face: 0 },             // back wall
+  { axis: 'x', at: -4.15, from: -5.57, to: 0.5, y0: .74, y1: 2.6, rows: 2, face: Math.PI / 2 },     // left, long
+  { axis: 'x', at: -4.13, from: 1.8, to: 3.94, y0: .35, y1: 2.55, rows: 3, face: Math.PI / 2 },     // left, by the entrance
+  { axis: 'x', at: 4.14, from: -5.56, to: -3.08, y0: .3, y1: 2.6, rows: 3, face: -Math.PI / 2 },    // right
+];
+const CARD_W = 512, CARD_H = 340, GAP = .06;
+
+function projectCard(THREE, pr) {
+  const c = document.createElement('canvas'); c.width = CARD_W; c.height = CARD_H; const x = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const draw = img => {
+    x.fillStyle = '#0d0f13'; x.fillRect(0, 0, CARD_W, CARD_H);
+    if (img) x.drawImage(img, 0, 0, CARD_W, 288);
+    x.fillStyle = '#0d0f13'; x.fillRect(0, 288, CARD_W, 52);
+    x.fillStyle = '#f2a541'; x.fillRect(0, 288, 6, 52);
+    x.fillStyle = '#ffffff'; x.font = '600 21px system-ui, sans-serif'; x.textBaseline = 'middle'; x.fillText(pr[1], 18, 306, CARD_W - 120);
+    x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '13px system-ui, sans-serif'; x.fillText(pr[3].toUpperCase() + '  ·  360° TOUR', 18, 327);
+    x.fillStyle = '#5fe3ff'; x.font = '600 13px system-ui, sans-serif'; x.textAlign = 'right'; x.fillText('OPEN ▸', CARD_W - 16, 316); x.textAlign = 'left';
+    tex.needsUpdate = true;
+  };
+  draw(null);
+  const img = new Image(); img.decoding = 'async';
+  img.onload = () => draw(img); img.src = '/' + encodeURI(pr[0]) + '/thumbnail.png';
+  return tex;
+}
+
+function projectWall(THREE) {
+  const g = new THREE.Group(); g.name = 'hqProjects'; const panels = [];
+  let n = 0;
+  for (const w of WINDOW_WALLS) {
+    const H = w.y1 - w.y0, W = w.to - w.from;
+    const h = (H - (w.rows + 1) * GAP) / w.rows, pw = h * CARD_W / CARD_H;
+    const cols = Math.max(1, Math.floor((W - GAP) / (pw + GAP)));
+    const used = cols * pw + (cols - 1) * GAP, start = w.from + (W - used) / 2 + pw / 2;
+    for (let r = 0; r < w.rows; r++) for (let c = 0; c < cols && n < PROJECTS.length; c++, n++) {
+      const pr = PROJECTS[n];
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, h), new THREE.MeshBasicMaterial({ map: projectCard(THREE, pr) }));
+      const along = start + c * (pw + GAP), y = w.y1 - GAP - h / 2 - r * (h + GAP);
+      if (w.axis === 'z') m.position.set(along, y, w.at); else m.position.set(w.at, y, along);
+      m.rotation.y = w.face; m.userData = { __fx: true, project: pr };
+      g.add(m); panels.push(m);
+    }
+  }
+  return { group: g, panels };
+}
+
+// the desk screens cycle through the projects too
+function projectScreens(THREE, root) {
+  const screens = [];
+  root.traverse(o => { if (o.isMesh && /SCREEN|Wallpaper/.test(o.material.name || '')) screens.push(o.material); });
+  const cards = PROJECTS.map(pr => null);
+  let k = 0;
+  const show = () => screens.forEach((m, i) => {
+    const j = (k + i * 5) % PROJECTS.length;
+    if (!cards[j]) { cards[j] = projectCard(THREE, PROJECTS[j]); cards[j].flipY = false; }
+    m.map = cards[j]; m.emissiveMap = cards[j]; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = .9; m.needsUpdate = true;
+  });
+  show(); setInterval(() => { k = (k + 1) % PROJECTS.length; show(); }, 7000);
+}
+
+function clickToOpen(THREE, camera, dom, panels) {
+  if (!camera || !dom) return;
+  const ray = new THREE.Raycaster(), v = new THREE.Vector2(); let down = null;
+  dom.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; });
+  dom.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || performance.now() - down[2] > 450) return;
+    const r = dom.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(v, camera);
+    const hit = ray.intersectObjects(panels, false)[0];
+    if (hit && hit.distance < 7) window.open('/projects/' + hit.object.userData.project[2], '_blank', 'noopener');
+  });
+}
 
 function credit() {
   if (document.getElementById('hqCredit')) return;
@@ -55,35 +161,13 @@ async function fetchModel(onProgress) {
   return new Response(raw.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 
-function skyDome(THREE) {
-  const g = new THREE.SphereGeometry(70, 32, 16);
-  const m = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x6fa8dc) }, mid: { value: new THREE.Color(0xdfe9ef) }, ground: { value: new THREE.Color(0x5f6b4a) } },
-    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `uniform vec3 top, mid, ground; varying vec3 vP;
-      void main(){ float h = vP.y; vec3 c = h > 0. ? mix(mid, top, pow(h, .55)) : mix(mid, ground, smoothstep(0., .06, -h));
-        // a band of distant hills just under the horizon line
-        float hill = .03 + .025*sin(atan(vP.z, vP.x)*7.) + .015*sin(atan(vP.z, vP.x)*19.+1.3);
-        if (h < hill && h > -.02) c = mix(vec3(.36,.45,.3), c, smoothstep(hill-.02, hill, h)*.6);
-        gl_FragColor = vec4(c, 1.); }`
-  });
-  const s = new THREE.Mesh(g, m); s.name = 'hqSky';
-  new THREE.TextureLoader().load(PANO_URL, t => {          // swap the painted sky for the rendered panorama
-    t.colorSpace = THREE.SRGBColorSpace;
-    s.material = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, depthWrite: false, fog: false, toneMapped: false });
-    s.scale.x = -1; s.rotation.y = -Math.PI / 2; s.position.set(0, 1.6, -1);
-  }); s.renderOrder = -1; s.userData.__fx = true; s.raycast = () => {};
-  return s;
-}
-
 function dressMaterials(THREE, root) {
   root.traverse(o => {
     if (!o.isMesh) return;
     o.userData.__fx = true;                 // the realism layer leaves these materials alone
     const m = o.material; const n = m.name || '';
     if (/Window_Glass/.test(n)) {
-      m.transparent = true; m.opacity = .12; m.roughness = .03; m.metalness = 0; m.depthWrite = false; m.envMapIntensity = 1.4;
+      m.color = new THREE.Color(0x07080a); m.transparent = false; m.opacity = 1; m.roughness = .12; m.metalness = 0; m.envMapIntensity = .8;   // blacked-out glass: the project screens are the view
       o.castShadow = false; o.receiveShadow = false; return;
     }
     if (/light_emission|Light_emission/i.test(n)) { m.emissive = new THREE.Color(0xfff1dc); m.emissiveIntensity = 3; }
@@ -147,20 +231,23 @@ function applyLightmap(THREE, root, lm) {
   });
 }
 
-export async function load({ THREE, scene, onProgress }) {
+export async function load({ THREE, scene, camera, renderer, onProgress }) {
   const [buf, lm] = await Promise.all([fetchModel(onProgress), loadLightmap(THREE)]);
   const gltf = await new GLTFLoader().parseAsync(buf, '/');
 
   // retire the procedural building (it stays in memory, out of the render)
   for (const o of [...scene.children]) if (!o.isCamera) scene.remove(o);
-  scene.fog = new THREE.Fog(0xdfe9ef, 25, 70);
-  scene.background = new THREE.Color(0xdfe9ef);
+  scene.fog = null;
+  scene.background = new THREE.Color(0x07080a);
 
   const root = new THREE.Group(); root.name = 'hqOffice';
   dressMaterials(THREE, gltf.scene);
   if (lm) applyLightmap(THREE, gltf.scene, lm);
   else lights(THREE, root);                          // no bake: fall back to real-time lights
-  root.add(gltf.scene, skyDome(THREE), artPiece(THREE));
+  const wall = projectWall(THREE);
+  root.add(gltf.scene, artPiece(THREE), wall.group);
+  projectScreens(THREE, gltf.scene);
+  clickToOpen(THREE, camera, renderer && renderer.domElement, wall.panels);
   scene.add(root);
   credit();
 
