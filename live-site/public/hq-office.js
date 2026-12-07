@@ -5,15 +5,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const MODEL_URL = '/office-baked.glb.gz';
 const LIGHTMAP_URL = '/office-lightmap.webp';
-const LIGHTMAP_SCALE = 9.81;   // set from the bake (encode_lightmap.py writes it)
+const LIGHTMAP_SCALE = 11.56;   // set from the bake (encode_lightmap.py writes it)
 const CREDIT_HTML = 'Office model: <a href="https://sketchfab.com/3d-models/studio-office-interior-8a43d357b98b4f7aadba6946d812869a" target="_blank" rel="noopener">“Studio Office Interior”</a> by <a href="https://sketchfab.com/arunvallikod" target="_blank" rel="noopener">Arun Babu</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
 
 // Camera keyframes [position, look target] in the model's own metres.
 // Desk island: x -1.8..1.9, z -2.6..1.2. Walls: x ±4.1, z -5.9..4.5. Ceiling 2.9 m.
 const V = (x, y, z) => [x, y, z];
 const PATH = [
-  { k: [V(3.4, 1.62, 3.7), V(-0.8, 1.2, -4.2)] },                         // arrival
-  { k: [V(3.2, 1.65, 1.9), V(-1.0, 1.0, -2.6)], zone: 0 },                // 01 reception: the whole studio
+  { k: [V(3.4, 1.62, 3.7), V(-0.8, 1.9, -4.2)] },                         // arrival
+  { k: [V(3.2, 1.65, 1.9), V(-1.0, 1.9, -2.6)], zone: 0 },                // 01 reception: the whole studio
   { k: [V(2.4, 1.5, 0.85), V(0.5, 1.12, 0.45)], zone: 1 },                  // 02 360° tours: the curved monitor
   { k: [V(2.45, 1.48, -1.55), V(0.65, 0.95, -1.9)], zone: 2 },              // 03 scanning: tablets & capture rig
   { k: [V(2.55, 1.5, -3.35), V(0.85, 0.82, -2.3)], zone: 3 },               // 04 VR & AR: headset on the desk, play space behind
@@ -27,7 +27,7 @@ const PATH = [
   { k: [V(-3.0, 1.65, -0.35), V(-0.3, 1.75, 1.8)], zone: 9 },               // 10 services: the shelf wall
   { k: [V(-3.1, 1.64, 3.3), V(-0.2, 1.3, -5.4)], zone: 10 },               // 11 reviews: looking back down the studio
   { k: [V(-3.3, 1.66, -0.8), V(-3.1, 1.6, -4.0)] },
-  { k: [V(-3.35, 1.75, -5.2), V(1.4, 1.0, 1.9)], zone: 11 },                // 12 your project: the whole room
+  { k: [V(-3.35, 1.75, -5.2), V(1.4, 2.0, 1.9)], zone: 11 },                // 12 your project: the whole room
 ];
 
 
