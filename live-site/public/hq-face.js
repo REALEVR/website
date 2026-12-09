@@ -26,7 +26,7 @@ function average(ctx, x0, y0, x1, y1) {
 
 // Skin from both cheeks, outfit from the bottom strip of the frame.
 export function lookFromPhoto(canvas) {
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const ctx = canvas.getContext('2d');
   const w = canvas.width, h = canvas.height;
   const l = average(ctx, w * .27, h * .46, w * .38, h * .58), r = average(ctx, w * .62, h * .46, w * .73, h * .58);
   const skin = l.map((v, i) => (v + r[i]) / 2);
@@ -98,12 +98,12 @@ export function selfieDialog() {
 function faceTexture(THREE, img) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
   // crop the face oval out of the portrait photo
-  const sx = (OVAL.cx - OVAL.rx * 1.08) * img.width, sy = (OVAL.cy - OVAL.ry * 1.1) * img.height;
-  const sw = OVAL.rx * 2.16 * img.width, sh = OVAL.ry * 2.2 * img.height;
+  const sx = (OVAL.cx - OVAL.rx) * img.width, sy = (OVAL.cy - OVAL.ry) * img.height;
+  const sw = OVAL.rx * 2 * img.width, sh = OVAL.ry * 2 * img.height;
   g.drawImage(img, sx, sy, sw, sh, 0, 0, 256, 256);
   g.globalCompositeOperation = 'destination-in';
-  const grad = g.createRadialGradient(128, 128, 70, 128, 128, 128);
-  grad.addColorStop(0, 'rgba(0,0,0,1)'); grad.addColorStop(.75, 'rgba(0,0,0,1)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
+  const grad = g.createRadialGradient(128, 128, 0, 128, 128, 124);
+  grad.addColorStop(0, 'rgba(0,0,0,1)'); grad.addColorStop(.62, 'rgba(0,0,0,1)'); grad.addColorStop(.92, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = grad; g.fillRect(0, 0, 256, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -114,9 +114,12 @@ const loadImage = src => new Promise((res, rej) => { const i = new Image(); i.on
 export async function applyFace(THREE, root, src) {
   const head = root.userData.head; if (!head || !src) return;
   let img; try { img = await loadImage(src); } catch { return; }
-  head.children.forEach(m => { if (m.userData.facePart) m.visible = false; });
+  head.children.forEach(m => {
+    if (m.userData.facePart) m.visible = false;
+    else if (m.position.z < 0 && !m.userData.pushedBack) { m.position.z -= .035; m.userData.pushedBack = true; }   // hair sits behind the photo
+  });
   head.getObjectByName('photoFace')?.removeFromParent();
-  const geo = new THREE.SphereGeometry(.118, 28, 20, Math.PI / 2 - 1.05, 2.1, .5, 1.6);
+  const geo = new THREE.SphereGeometry(.122, 28, 20, Math.PI / 2 - 1.05, 2.1, .5, 1.6);
   const mat = new THREE.MeshBasicMaterial({ map: faceTexture(THREE, img), transparent: true, color: 0xe2ddd6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const m = new THREE.Mesh(geo, mat); m.name = 'photoFace'; m.scale.set(.9, 1.08, .98); m.renderOrder = 2;
   head.add(m);
