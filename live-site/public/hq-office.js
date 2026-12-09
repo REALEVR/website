@@ -5,7 +5,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const MODEL_URL = '/office-baked.glb.gz';
 const LIGHTMAP_URL = '/office-lightmap.webp';
-const LIGHTMAP_SCALE = 11.56;   // set from the bake (encode_lightmap.py writes it)
+const LIGHTMAP_SCALE = 11.56;
+const LIGHTMAP_GAIN = .8;      // natural colours: keep whites off the clip point
+const EXPOSURE = .8;   // calmer, more natural exposure
 const CREDIT_HTML = 'Office model: <a href="https://sketchfab.com/3d-models/studio-office-interior-8a43d357b98b4f7aadba6946d812869a" target="_blank" rel="noopener">“Studio Office Interior”</a> by <a href="https://sketchfab.com/arunvallikod" target="_blank" rel="noopener">Arun Babu</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
 
 // Camera keyframes [position, look target] in the model's own metres.
@@ -128,6 +130,42 @@ function prints(THREE) {
   return { group: g, clickable };
 }
 
+// 2b. large VR art posters on the upper walls (the double-height space), each opens its tour
+const POSTERS = [
+  { p: 'XENSION ART SPACE', pos: [4.085, 3.75, -4.5], ry: -Math.PI / 2 },
+  { p: 'ARTECH DECOR', pos: [4.085, 3.75, -2.4], ry: -Math.PI / 2 },
+  { p: 'SSEMAGULU MUSEUM', pos: [4.085, 3.75, -0.3], ry: -Math.PI / 2 },
+  { p: 'MUSEUM OF TECHNOLOGY', pos: [4.085, 3.75, 1.8], ry: -Math.PI / 2 },
+  { p: 'MUSEUMFAIR2026', pos: [4.085, 3.75, 3.75], ry: -Math.PI / 2 },
+  { p: 'MUSEUM FAIR', pos: [0, 3.75, 4.515], ry: Math.PI },
+];
+function posters(THREE) {
+  const g = new THREE.Group(); g.name = 'hqPosters'; const clickable = []; const W = 1.15, H = 1.6;
+  for (const d of POSTERS) {
+    const pr = PROJECTS.find(q => q[0] === d.p); if (!pr) continue;
+    const T = canvasTex(THREE, 575, 800);
+    const draw = img => { const x = T.x, cw = T.c.width, ch = T.c.height;
+      x.fillStyle = '#141414'; x.fillRect(0, 0, cw, ch);
+      if (img) { const s = Math.max(cw / img.width, ch * .78 / img.height); x.drawImage(img, (cw - img.width * s) / 2, (ch * .78 - img.height * s) / 2, img.width * s, img.height * s); }
+      const gr = x.createLinearGradient(0, ch * .55, 0, ch); gr.addColorStop(0, 'rgba(20,20,20,0)'); gr.addColorStop(.42, 'rgba(20,20,20,1)'); x.fillStyle = gr; x.fillRect(0, ch * .55, cw, ch * .45);
+      x.fillStyle = '#e3a04a'; x.font = '600 20px system-ui, sans-serif'; x.fillText('V R   A R T   E X P E R I E N C E', 38, ch - 150);
+      x.fillStyle = '#f5f1ea'; x.font = '700 40px system-ui, sans-serif';
+      const words = pr[1].split(' '); let line = '', y = ch - 102; const lines = [];
+      for (const w of words) { const t = (line + ' ' + w).trim(); if (x.measureText(t).width > cw - 76 && line) { lines.push(line); line = w; } else line = t; } lines.push(line);
+      lines.slice(-2).forEach((l, i, a) => x.fillText(l, 38, y + (i - a.length + 1) * 46 + 46 * (a.length - 1) * 0));
+      x.fillStyle = '#bdb6aa'; x.font = '18px system-ui, sans-serif'; x.fillText('Step inside in 360° / VR  →  realevr.com', 38, ch - 40);
+      T.t.needsUpdate = true; };
+    draw(null); loadImg(thumbURL(pr)).then(draw);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(W + .06, H + .06, .03), new THREE.MeshStandardMaterial({ color: 0x1b1712, roughness: .5 }));
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map: T.t, color: 0xd9d6d0 }));
+    art.position.z = .017;
+    const f = new THREE.Group(); f.add(frame, art); f.position.set(...d.pos); f.rotation.y = d.ry;
+    art.userData = { project: () => pr }; clickable.push(art); g.add(f);
+  }
+  g.traverse(o => { o.userData.__fx = true; });
+  return { group: g, clickable };
+}
+
 // 3. VR headsets (Quest-style) resting on the desks
 function headset(THREE) {
   const g = new THREE.Group();
@@ -211,7 +249,7 @@ function dressMaterials(THREE, root) {
     o.userData.__fx = true;                 // the realism layer leaves these materials alone
     const m = o.material; const n = m.name || '';
     if (/Window_Glass/.test(n)) {
-      m.color = new THREE.Color(0xe8ecee); m.emissive = new THREE.Color(0xf1efe9); m.emissiveIntensity = .6; m.transparent = false; m.opacity = 1; m.roughness = 1; m.metalness = 0;   // frosted glass: soft daylight, no outside view
+      m.color = new THREE.Color(0xd9dee0); m.emissive = new THREE.Color(0xeee8dc); m.emissiveIntensity = .3; m.transparent = false; m.opacity = 1; m.roughness = 1; m.metalness = 0;   // frosted glass: soft daylight, no outside view
       o.castShadow = false; o.receiveShadow = false; return;
     }
     if (/light_emission|Light_emission/i.test(n)) { m.emissive = new THREE.Color(0xfff1dc); m.emissiveIntensity = 3; }
@@ -249,7 +287,7 @@ function applyLightmap(THREE, root, lm) {
     if (!o.isMesh || !o.geometry.attributes.uv1) return;
     const m = o.material;
     if (/Window_Glass/.test(m.name || '')) return;
-    m.lightMap = o.geometry.attributes.uv2 ? lm2 : lm; m.lightMapIntensity = LIGHTMAP_SCALE * Math.PI; m.envMapIntensity = .35; m.needsUpdate = true;
+    m.lightMap = o.geometry.attributes.uv2 ? lm2 : lm; m.lightMapIntensity = LIGHTMAP_SCALE * Math.PI * LIGHTMAP_GAIN; m.envMapIntensity = .35; m.needsUpdate = true;
     o.castShadow = false; o.receiveShadow = false;
   });
 }
@@ -261,16 +299,17 @@ export async function load({ THREE, scene, camera, renderer, onProgress }) {
   // retire the procedural building (it stays in memory, out of the render)
   for (const o of [...scene.children]) if (!o.isCamera) scene.remove(o);
   scene.fog = null;
-  scene.background = new THREE.Color(0xe8ecee);
+  scene.background = new THREE.Color(0xd8d4cc);
 
   const root = new THREE.Group(); root.name = 'hqOffice';
   dressMaterials(THREE, gltf.scene);
   if (lm) applyLightmap(THREE, gltf.scene, lm);
   else lights(THREE, root);                          // no bake: fall back to real-time lights
-  const tv = wallTV(THREE), pr = prints(THREE);
-  root.add(gltf.scene, tv.group, pr.group, headsets(THREE));
+  const tv = wallTV(THREE), pr = prints(THREE), po = posters(THREE);
+  root.add(gltf.scene, tv.group, pr.group, po.group, headsets(THREE));
   projectScreens(THREE, gltf.scene);
-  clickToOpen(THREE, camera, renderer && renderer.domElement, [tv.clickable, ...pr.clickable]);
+  clickToOpen(THREE, camera, renderer && renderer.domElement, [tv.clickable, ...pr.clickable, ...po.clickable]);
+  if (renderer) { const ex = () => { renderer.toneMappingExposure = EXPOSURE; }; ex(); [800, 3000, 8000].forEach(ms => setTimeout(ex, ms)); }
   scene.add(root);
   credit();
 

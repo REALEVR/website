@@ -124,3 +124,45 @@ export async function applyFace(THREE, root, src) {
   const m = new THREE.Mesh(geo, mat); m.name = 'photoFace'; m.scale.set(.9, 1.08, .98); m.renderOrder = 2;
   head.add(m);
 }
+
+// ---------- hovering photo: how a visitor appears in the office (no walking body) ----------
+function badgeCanvas(img, name, color) {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.save(); g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 14, 0, Math.PI * 2); g.clip();
+  if (img) {
+    const sx = (OVAL.cx - OVAL.rx) * img.width, sy = (OVAL.cy - OVAL.ry * 1.05) * img.height, sw = OVAL.rx * 2 * img.width, sh = OVAL.ry * 2.1 * img.height;
+    g.drawImage(img, sx, sy, sw, sh, 14, 14, S - 28, S - 28);
+  } else {
+    const gr = g.createLinearGradient(0, 0, S, S); gr.addColorStop(0, color); gr.addColorStop(1, '#1b2130');
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    const ini = (name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || '?';
+    g.fillStyle = '#fff'; g.font = '600 96px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ini, S / 2, S / 2 + 4);
+  }
+  g.restore();
+  g.lineWidth = 10; g.strokeStyle = color; g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 10, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 4, 0, Math.PI * 2); g.stroke();
+  return c;
+}
+
+// Returns { root, update(dt, speed, t), setPhoto(src) }, the same shape the office uses for people.
+export function makeHover(THREE, { name = '', color = '#f2a541', photo = null, height = 1.55 } = {}) {
+  const root = new THREE.Group();
+  const tex = new THREE.CanvasTexture(badgeCanvas(null, name, color)); tex.colorSpace = THREE.SRGBColorSpace;
+  const disc = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  disc.scale.set(.62, .62, 1); disc.position.y = height; root.add(disc);
+  // soft light pool on the floor under the photo
+  const pc = document.createElement('canvas'); pc.width = pc.height = 64; const pg = pc.getContext('2d');
+  const rg = pg.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(255,255,255,.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); pg.fillStyle = rg; pg.fillRect(0, 0, 64, 64);
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(pc), color, transparent: true, depthWrite: false, opacity: .5 }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = .015; root.add(pool);
+  const ph = Math.random() * 6;
+  const api = {
+    root,
+    update(dt, speed, t) { disc.position.y = height + Math.sin(t * 1.6 + ph) * .05; pool.material.opacity = .42 + Math.sin(t * 1.6 + ph) * .08; },
+    async setPhoto(src) {
+      if (!src) return; try { const img = await loadImage(src); tex.image = badgeCanvas(img, name, color); tex.needsUpdate = true; } catch {}
+    },
+  };
+  if (photo) api.setPhoto(photo);
+  return api;
+}
