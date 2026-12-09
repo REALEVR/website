@@ -48,28 +48,29 @@ body.tourmode #hud{z-index:3}
 .hqGal{position:fixed;inset:0;z-index:2;background:#f4f2ee;touch-action:none;cursor:grab}
 .hqGal.drag{cursor:grabbing}.hqGal.hot{cursor:pointer}
 .hqGal canvas{display:block;width:100%;height:100%}
-.hqGBar{position:fixed;left:14px;top:14px;z-index:4;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 120px);
-  background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#1d1b18;border-radius:12px;padding:8px 12px;font:13px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.08)}
-.hqGBar b{font-weight:650;letter-spacing:.02em}.hqGBar small{display:block;opacity:.65;font-size:11px}
-.hqGBar button,.hqGNav button{all:unset;cursor:pointer;font-size:12px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.06);white-space:nowrap}
-.hqGBar button:hover,.hqGNav button:hover{background:rgba(0,0,0,.12)}
-.hqGNav{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:4;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,900px);
-  background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:12px;padding:6px;font:12px system-ui,sans-serif;color:#1d1b18;box-shadow:0 6px 24px rgba(0,0,0,.08)}
-.hqGNav button.on{background:#1d1b18;color:#fff}
-.hqGHint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:4;font:12px system-ui,sans-serif;color:#1d1b18;background:rgba(255,255,255,.7);padding:6px 12px;border-radius:999px;transition:opacity .8s;pointer-events:none}
-.hqGLabel{position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,-100%);font:600 12px system-ui,sans-serif;color:#fff;background:#1d1b18;padding:6px 10px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .2s}
-.hqGBox{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.82);display:none;place-items:center}
+.hqGBar{position:fixed;left:14px;top:14px;z-index:4;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 120px);
+  background:var(--panel,rgba(12,14,20,.82));border:1px solid var(--line,rgba(255,236,210,.14));border-left:3px solid var(--amber,#f2a541);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--paper,#f4ede2);padding:10px 14px;font:500 11px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase}
+.hqGBar b{font:700 16px var(--display,sans-serif);letter-spacing:.08em;color:var(--paper,#f4ede2)}.hqGBar small{display:block;color:var(--muted,#a59d90);font-size:10px;margin-top:2px}
+.hqGBar button,.hqGNav button{all:unset;cursor:pointer;font:500 10px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;padding:8px 11px;border:1px solid var(--line,rgba(255,236,210,.14));color:var(--paper,#f4ede2);white-space:nowrap;transition:border-color .2s,color .2s}
+.hqGBar button:hover,.hqGNav button:hover{border-color:var(--amber,#f2a541);color:var(--amber-2,#ffcf87)}
+.hqGNav{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:4;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,980px);
+  background:var(--panel,rgba(12,14,20,.82));border:1px solid var(--line,rgba(255,236,210,.14));border-top:3px solid var(--amber,#f2a541);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:8px}
+.hqGNav button.on{border-color:var(--amber,#f2a541);background:var(--amber,#f2a541);color:var(--ink,#07080c)}
+.hqGHint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:4;font:500 10px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--paper,#f4ede2);background:var(--panel,rgba(12,14,20,.82));border:1px solid rgba(95,227,255,.4);border-right:3px solid var(--cyan,#5fe3ff);padding:8px 12px;transition:opacity .8s;pointer-events:none}
+.hqGLabel{position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,-100%);font:500 10px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--paper,#f4ede2);background:var(--panel,rgba(12,14,20,.9));border:1px solid var(--amber,#f2a541);padding:7px 10px;white-space:nowrap;opacity:0;transition:opacity .2s}
+.hqGBox{position:fixed;inset:0;z-index:60;background:rgba(7,8,12,.85);display:none;place-items:center}
 .hqGBox.on{display:grid}
-.hqGBox .in{position:relative;width:min(96vw,1400px);height:min(88vh,860px);background:#000;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.hqGBox .in{position:relative;width:min(96vw,1400px);height:min(88vh,860px);background:var(--ink,#07080c);border:1px solid var(--line,rgba(255,236,210,.14));border-top:3px solid var(--amber,#f2a541);overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
 .hqGBox iframe{width:100%;height:100%;border:0}
-.hqGBox .top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));color:#fff;font:600 13px system-ui,sans-serif;pointer-events:none}
-.hqGBox .top>*{pointer-events:auto}.hqGBox a,.hqGBox button{all:unset;cursor:pointer;background:rgba(255,255,255,.16);padding:6px 10px;border-radius:8px;font:12px system-ui,sans-serif;margin-left:6px}
-.hqBack{all:unset;position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:4;cursor:pointer;background:rgba(12,13,16,.75);color:#f3efe8;font:600 12px system-ui,sans-serif;padding:8px 12px;border-radius:10px}
+.hqGBox .top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:linear-gradient(rgba(7,8,12,.85),rgba(7,8,12,0));color:var(--paper,#f4ede2);font:700 16px var(--display,sans-serif);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+.hqGBox .top>*{pointer-events:auto}.hqGBox a,.hqGBox button{all:unset;cursor:pointer;background:var(--panel,rgba(12,14,20,.82));border:1px solid var(--line,rgba(255,236,210,.14));color:var(--paper,#f4ede2);padding:7px 10px;font:500 10px var(--mono,monospace);letter-spacing:.14em;margin-left:6px}
+.hqGBox a:hover,.hqGBox button:hover{border-color:var(--amber,#f2a541);color:var(--amber-2,#ffcf87)}
+.hqBack{all:unset;position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:4;cursor:pointer;background:var(--panel,rgba(12,14,20,.82));border:1px solid var(--amber,#f2a541);color:var(--amber-2,#ffcf87);font:500 10px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;padding:9px 13px}
 .hqFloat{position:fixed;right:16px;top:70px;z-index:4;display:flex;flex-direction:column;gap:14px;align-items:flex-end;pointer-events:none}
 .hqP{display:flex;align-items:center;gap:8px;animation:hqBob 3.2s ease-in-out infinite}
-.hqP i{font-style:normal;font:600 12px system-ui,sans-serif;color:#1d1b18;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:999px;white-space:nowrap}
-.hqP .ph{width:58px;height:58px;border-radius:50%;background:#bbb center/cover no-repeat;border:3px solid var(--c);box-shadow:0 10px 22px rgba(0,0,0,.18),0 0 0 4px rgba(255,255,255,.7);
-  display:grid;place-items:center;color:#fff;font:700 20px system-ui,sans-serif}
+.hqP i{font-style:normal;font:500 10px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--paper,#f4ede2);background:var(--panel,rgba(12,14,20,.82));border:1px solid var(--line,rgba(255,236,210,.14));padding:5px 8px;white-space:nowrap}
+.hqP .ph{width:58px;height:58px;border-radius:50%;background:#1a1c22 center/cover no-repeat;border:3px solid var(--c);box-shadow:0 10px 22px rgba(0,0,0,.25),0 0 0 4px rgba(12,14,20,.5);
+  display:grid;place-items:center;color:var(--paper,#f4ede2);font:700 20px var(--display,sans-serif)}
 .hqP.me .ph{width:66px;height:66px}
 @keyframes hqBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @media (max-width:640px){.hqGBar small{display:none}.hqP .ph{width:44px;height:44px}.hqP.me .ph{width:50px;height:50px}.hqP i{display:none}.hqGNav{bottom:66px;font-size:11px}}
@@ -152,7 +153,7 @@ function build(THREE, scene, L) {
     x.fillStyle = '#1d1b18'; x.font = '600 76px system-ui,sans-serif'; x.fillText('The RealEVR Gallery', 0, 110);
     x.font = '30px system-ui,sans-serif'; x.fillStyle = '#6b655c';
     ['Every space we have captured in 360°, hung room by room.', 'Walk the hall and click any work to step inside it.'].forEach((t, i) => x.fillText(t, 0, 200 + i * 46));
-    x.font = '600 24px system-ui,sans-serif'; x.fillStyle = '#b07a35'; x.fillText(`${PROJECTS.length} TOURS · KAMPALA, UGANDA`, 0, 340);
+    x.font = '600 24px system-ui,sans-serif'; x.fillStyle = '#d98a26'; x.fillText(`${PROJECTS.length} TOURS · KAMPALA, UGANDA`, 0, 340);
   }) }));
   intro.rotation.y = Math.PI / 2; intro.position.set(-HW / 2 + .01, 1.85, -3.2); scene.add(intro);
 }
@@ -161,7 +162,7 @@ function build(THREE, scene, L) {
 function catSign(THREE, scene, c) {
   const t = canvasTex(THREE, 1024, 220, (x, w, h) => {
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#1d1b18'; x.textAlign = 'center'; x.font = '600 64px system-ui,sans-serif'; x.fillText(c.name.toUpperCase(), w / 2, 112);
+    x.fillStyle = '#1d1b18'; x.textAlign = 'center'; x.font = '600 64px system-ui,sans-serif'; x.fillText(c.name.toUpperCase(), w / 2, 112); x.fillStyle = '#f2a541'; x.fillRect(w / 2 - 60, 132, 120, 5);
     x.font = '26px system-ui,sans-serif'; x.fillStyle = '#8a8378'; x.fillText(`${c.works.length} ${c.works.length === 1 ? 'tour' : 'tours'}`, w / 2, 168);
   });
   const g = new THREE.Group();
@@ -200,7 +201,7 @@ function artwork(THREE, scene, w, glow, coneT) {
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch); x.fillStyle = '#1d1b18'; x.font = '600 30px system-ui,sans-serif';
     let t = w.p[1]; while (x.measureText(t).width > cw - 40 && t.length > 4) t = t.slice(0, -2); if (t !== w.p[1]) t += '…';
     x.fillText(t, 20, 58); x.font = '22px system-ui,sans-serif'; x.fillStyle = '#8a8378'; x.fillText(w.cat + ' · 360° tour', 20, 100);
-    x.fillStyle = '#b07a35'; x.font = '600 22px system-ui,sans-serif'; x.fillText('Click to step inside →', 20, 160);
+    x.fillStyle = '#d98a26'; x.font = '600 22px system-ui,sans-serif'; x.fillText('Click to step inside →', 20, 160);
   }) }));
   plaque.position.set(ART_W / 2 + .5, -ART_H / 2 + .02, .006);
   const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.2), new THREE.MeshBasicMaterial({ map: coneT, transparent: true, depthWrite: false, opacity: 1 }));
