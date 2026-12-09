@@ -9,6 +9,8 @@ const CSS = `
 .portal .ring{width:150px;height:150px;margin:0 auto 22px;border-radius:50%;position:relative;border:2px solid rgba(95,227,255,.7);box-shadow:0 0 40px rgba(95,227,255,.45),inset 0 0 30px rgba(95,227,255,.25);background:#0b1220 center/cover;overflow:hidden}
 .portal .ring .scan{position:absolute;left:0;right:0;height:3px;background:#5fe3ff;box-shadow:0 0 14px #5fe3ff;top:0;animation:pscan 1.1s ease-in-out infinite alternate}
 .portal .ring .grid{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(95,227,255,.18) 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,rgba(95,227,255,.18) 0 1px,transparent 1px 10px);mix-blend-mode:screen}
+.portal canvas.globe{position:static;display:block;width:300px;height:300px;margin:0 auto 10px;max-width:70vw;max-height:70vw;border-radius:50%;-webkit-mask-image:radial-gradient(closest-side,#000 90%,transparent 100%);mask-image:radial-gradient(closest-side,#000 90%,transparent 100%)}
+.portal .who{display:inline-flex;align-items:center;gap:8px}.portal .chip{width:22px;height:22px;border-radius:50%;background:#123 center/cover;border:1px solid #5fe3ff}
 .portal .ring .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:46px}
 @keyframes pscan{to{top:calc(100% - 3px)}}
 .portal .step{letter-spacing:.22em;text-transform:uppercase;font-size:11px;color:#5fe3ff;min-height:16px}
@@ -66,11 +68,14 @@ export function enterPortal(opts = {}) {
   if (!document.getElementById('portalCss')) { const s = document.createElement('style'); s.id = 'portalCss'; s.textContent = CSS; document.head.appendChild(s); }
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const el = document.createElement('div'); el.className = 'portal';
-  el.innerHTML = `<canvas></canvas><div class="mid"><div class="ring">${opts.face ? '' : '<div class="ph">👤</div>'}<div class="grid"></div><div class="scan"></div></div>
+  const globeMode = !!opts.THREE;
+  el.innerHTML = `<canvas></canvas><div class="mid">${globeMode ? '<canvas class="globe"></canvas>' : `<div class="ring">${opts.face ? '' : '<div class="ph">👤</div>'}<div class="grid"></div><div class="scan"></div></div>`}
     <div class="step"></div><div class="big"></div><div class="bar"><i></i></div></div><div class="skip">Tap to skip</div><div class="flash"></div>`;
-  if (opts.face) el.querySelector('.ring').style.backgroundImage = `url(${opts.face})`;
+  if (opts.face && !globeMode) el.querySelector('.ring').style.backgroundImage = `url(${opts.face})`;
   document.body.appendChild(el);
-  const tn = tunnel(el.querySelector('canvas')), step = el.querySelector('.step'), big = el.querySelector('.big'), bar = el.querySelector('.bar i');
+  let globe = null, gPhase = 0;
+  if (globeMode) import('./hq-globe.js?v=1').then(m => { if (!el.dataset.done) globe = m.makeGlobe(opts.THREE, el.querySelector('canvas.globe')); globe.phase(gPhase); }).catch(() => {});
+  const tn = tunnel(el.querySelector('canvas:not(.globe)')), step = el.querySelector('.step'), big = el.querySelector('.big'), bar = el.querySelector('.bar i');
   const first = (opts.name || '').split(' ')[0];
   const seq = [
     [opts.face ? 'Scanning your face' : 'Preparing your avatar', opts.face ? 'Mapping your features…' : 'Choosing your look…', 22, .5],
@@ -78,22 +83,29 @@ export function enterPortal(opts = {}) {
     ['Connecting', () => { const n = opts.online?.() || 1; return n > 1 ? `${n - 1} ${n === 2 ? 'person is' : 'people are'} inside right now` : 'Opening RealEVR HQ…'; }, 78, 1.3],
     ['Entering', first ? `Welcome to RealEVR HQ, ${first}` : 'Welcome to RealEVR HQ', 100, 2.6],
   ];
+  if (globeMode) seq.splice(0, seq.length,
+    [opts.face ? 'Scanning your face' : 'Preparing your avatar', opts.face ? 'Mapping your features…' : 'Choosing your look…', 22, .5],
+    ['Building your avatar', 'Rendering you in 3D…', 45, .8],
+    ['Locating RealEVR HQ', 'Kampala, Uganda · 0.35°N 32.58°E', 72, 1.2],
+    ['Entering', first ? `Welcome to RealEVR HQ, ${first}` : 'Welcome to RealEVR HQ', 100, 2.6]);
   let skipped = false;
   return new Promise(resolve => {
     const finish = async () => {
       if (el.dataset.done) return; el.dataset.done = 1;
       el.querySelector('.flash').style.opacity = '.85'; await wait(260);
-      el.classList.add('out'); resolve(); await wait(950); tn.stop(); el.remove();
+      el.classList.add('out'); resolve(); await wait(950); tn.stop(); globe?.stop(); el.remove();
     };
     el.addEventListener('click', () => { skipped = true; finish(); });
     addEventListener('keydown', () => { skipped = true; finish(); }, { once: true });
     (async () => {
       if (reduce) { big.textContent = 'Welcome to RealEVR HQ'; await wait(900); return finish(); }
       whoosh(4);
+      let i = 0;
       for (const [s, b, pct, sp] of seq) {
         if (skipped) return;
-        step.textContent = s; big.textContent = typeof b === 'function' ? b() : b; bar.style.width = pct + '%'; tn.boost(sp);
-        await wait(1050);
+        gPhase = i++; globe?.phase(gPhase);
+        step.innerHTML = opts.face && globeMode ? `<span class="who"><i class="chip" style="background-image:url(${opts.face})"></i>${s}</span>` : s; big.textContent = typeof b === 'function' ? b() : b; bar.style.width = pct + '%'; tn.boost(sp);
+        await wait(globeMode ? 1250 : 1050);
       }
       if (!skipped) finish();
     })();
