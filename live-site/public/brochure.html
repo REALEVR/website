@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RealEVR Technologies — What we do (brochure)</title>
+<meta name="description" content="RealEVR Technologies, Kampala: 360° virtual tours, 3D scanning and digital twins, VR/AR experiences and heritage digitisation. Our brochure.">
+<meta property="og:title" content="RealEVR Technologies — Our brochure">
+<meta property="og:description" content="360° virtual tours, 3D digital twins and VR/AR from Kampala, Uganda. See what we do and walk our gallery of real projects.">
+<meta property="og:image" content="https://realevr.com/MUSEUM%20OF%20TECHNOLOGY/thumbnail.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=DM+Mono:wght@400;500&family=Gloock&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#07080c;--paper:#f4ede2;--muted:#a59d90;--amber:#f2a541;--amber-2:#ffcf87;--cyan:#5fe3ff;--line:rgba(255,236,210,.14);
+    --display:'Big Shoulders Display',sans-serif;--mono:'DM Mono',monospace;--serif:'Gloock',serif}
+  *{box-sizing:border-box} html,body{margin:0}
+  body{background:#15161b;color:var(--paper);font:14px/1.6 var(--mono)}
+  a{color:var(--amber)}
+  .bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:10px;background:rgba(7,8,12,.92);border-bottom:1px solid var(--line)}
+  .bar a,.bar button{font:500 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;padding:10px 16px;border:1px solid var(--amber);background:transparent;color:var(--amber-2);text-decoration:none;cursor:pointer}
+  .bar .solid{background:var(--amber);color:var(--ink)}
+  .page{width:min(210mm,100%);margin:24px auto;background:var(--ink);position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .pad{padding:40px 44px}
+  .cover{min-height:min(297mm,100vh);display:flex;flex-direction:column;justify-content:space-between;
+    background:radial-gradient(ellipse at 70% 20%,rgba(242,165,65,.18),transparent 55%),linear-gradient(180deg,rgba(7,8,12,.2),var(--ink) 75%),url('/MUSEUM%20OF%20TECHNOLOGY/thumbnail.png') center/cover}
+  .tag{font-size:10px;letter-spacing:.38em;text-transform:uppercase;color:var(--cyan)}
+  .logo{height:120px;width:auto;display:block;margin:18px 0 6px;filter:drop-shadow(0 0 18px rgba(242,165,65,.25))}
+  h1,h2,h3{font-family:var(--display);text-transform:uppercase;line-height:1;margin:0}
+  h1{font-size:clamp(40px,8vw,72px);font-weight:800;letter-spacing:.01em}
+  h1 em,h2 em{font-family:var(--serif);font-style:normal;text-transform:none;color:var(--amber-2);font-weight:400}
+  h2{font-size:34px;font-weight:800;margin-bottom:16px}
+  h3{font-size:20px;font-weight:600;color:var(--amber-2);margin-bottom:4px;letter-spacing:.04em}
+  .lead{font-size:15px;color:#d8d0c3;max-width:520px}
+  .stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:22px}
+  .stats div{border-left:2px solid var(--amber);padding-left:10px}
+  .stats b{display:block;font:800 30px var(--display);color:var(--paper)} .stats small{color:var(--muted);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px 28px}
+  .svc{border-top:1px solid var(--line);padding-top:12px}
+  .svc p{margin:0;color:#cfc7ba;font-size:12.5px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+  .steps div{border:1px solid var(--line);padding:14px;background:rgba(255,255,255,.02)}
+  .steps b{font:800 26px var(--display);color:var(--amber)} .steps p{margin:4px 0 0;font-size:12px;color:#cfc7ba}
+  .works{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .work{display:block;text-decoration:none;color:var(--paper);background:#f7f4ee;padding:6px 6px 0}
+  .work img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#ddd}
+  .work span{display:block;color:#1b1c20;font-size:10.5px;padding:6px 2px 7px;line-height:1.3}
+  .work small{display:block;color:#d98a26;font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+  .sectors{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 0;padding:0;list-style:none}
+  .sectors li{border:1px solid var(--line);padding:6px 10px;font-size:11px;letter-spacing:.08em}
+  .contact{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;border-top:1px solid var(--amber);margin-top:30px;padding-top:22px}
+  .contact ul{list-style:none;margin:0;padding:0} .contact li{margin:4px 0} .contact li span{display:inline-block;width:92px;color:var(--muted);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
+  .cta{display:block;text-align:center;padding:16px;border:1px solid var(--amber);color:var(--amber-2);text-decoration:none;font:500 12px var(--mono);letter-spacing:.24em;text-transform:uppercase}
+  .foot{color:var(--muted);font-size:10px;margin-top:18px}
+  @media (max-width:640px){ .pad{padding:26px 20px} .grid2,.steps,.contact{grid-template-columns:1fr} .works{grid-template-columns:1fr 1fr} .logo{height:90px} }
+  @page{size:A4;margin:0}
+  @media print{ body{background:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact} .bar{display:none} .page{margin:0;box-shadow:none;width:210mm;min-height:297mm;page-break-after:always} .cover{min-height:297mm} }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="/" class="solid">▶ Walk our gallery</a>
+  <button type="button" id="printBtn">Save as PDF</button>
+  <a id="waShare" href="#" target="_blank" rel="noopener">Share on WhatsApp</a>
+</div>
+
+<section class="page cover pad">
+  <div>
+    <div class="tag">RealEVR Technologies Ltd · Kampala, Uganda</div>
+    <img class="logo" src="/brand/logo-white.png" alt="RealEVR — Let’s take you there">
+  </div>
+  <div>
+    <h1>Put your place online, <em>in 3D.</em></h1>
+    <p class="lead">We scan, shoot and build immersive 360° virtual tours, 3D digital twins and VR/AR experiences, so people can walk through your property, museum, campus or event from anywhere in the world.</p>
+    <div class="stats"><div><b>27+</b><small>Live tours</small></div><div><b>7</b><small>Sectors</small></div><div><b>360°</b><small>Every room</small></div></div>
+  </div>
+</section>
+
+<section class="page pad">
+  <div class="tag">What we do</div>
+  <h2>Our <em>services</em></h2>
+  <div class="grid2">
+    <div class="svc"><h3>360° virtual tours</h3><p>Interactive walk-throughs with hotspots, floor plans and info points. Embed on your website or share by link and QR code.</p></div>
+    <div class="svc"><h3>3D scanning &amp; digital twins</h3><p>Photoreal, measurable 3D models of rooms, buildings, land and objects, for planning, sales and records.</p></div>
+    <div class="svc"><h3>VR &amp; AR experiences</h3><p>Headset-ready worlds and phone-based AR for exhibits, artworks and places. Home of RealEVR Art Works.</p></div>
+    <div class="svc"><h3>Museums &amp; heritage</h3><p>RealEVR African Heritage Tours digitises cultural sites and collections, with partners including the Uganda Museum and ICOM Uganda.</p></div>
+    <div class="svc"><h3>Real estate &amp; RealEVR Estates</h3><p>Homes, apartments, BnBs, off-plan projects and land that buyers and tenants can tour before they visit.</p></div>
+    <div class="svc"><h3>Events &amp; expos</h3><p>Fairs, showrooms and exhibitions captured so they stay open online long after the doors close.</p></div>
+  </div>
+
+  <div class="tag" style="margin-top:30px">How it works</div>
+  <div class="steps">
+    <div><b>01</b><h3>Capture</h3><p>Our team visits and shoots your space in 360° and 3D, usually in a single day.</p></div>
+    <div><b>02</b><h3>Build</h3><p>We stitch, brand and add hotspots, info points, floor plans and links.</p></div>
+    <div><b>03</b><h3>Share</h3><p>You get a link, QR code and website embed that works on phones, laptops and VR headsets.</p></div>
+  </div>
+
+  <div class="tag" style="margin-top:30px">Sectors we serve</div>
+  <ul class="sectors"><li>Apartments</li><li>Real estate</li><li>Land &amp; sites</li><li>Institutions &amp; events</li><li>Commercial</li><li>Museums &amp; heritage</li><li>Art &amp; galleries</li></ul>
+</section>
+
+<section class="page pad">
+  <div class="tag">Selected work</div>
+  <h2>Step <em>inside</em></h2>
+  <div class="works" id="works"></div>
+
+  <div class="contact">
+    <div>
+      <h3>Let’s take you there</h3>
+      <ul id="contactList">
+        <li><span>Email</span><a href="mailto:realevrug@gmail.com">realevrug@gmail.com</a></li>
+        <li><span>Web</span><a href="https://realevr.com">realevr.com</a></li>
+        <li><span>Office</span>Kampala, Uganda</li>
+      </ul>
+    </div>
+    <a class="cta" href="https://realevr.com/contact">Get a quote →</a>
+  </div>
+  <p class="foot">© RealEVR Technologies Ltd · Walk the full gallery of tours at realevr.com</p>
+</section>
+
+<script>
+(function(){
+  var WORKS=[
+    ['MUSEUM OF TECHNOLOGY','Museum of Technology (EMOT)','museum-of-technology-emot','Museums & heritage'],
+    ['CADENZA RESIDENCE','Cadenza Residence','cadenza-residence','Apartments'],
+    ['NIIH','National ICT Innovation Hub','national-ict-innovation-hub','Institutions & events'],
+    ['XENSION ART SPACE','Xension Art Space','xension-art-space','Art & galleries'],
+    ['NAGURU PEARL APARTMENTS','Naguru Pearl Apartments','naguru-pearl-apartments','Real estate'],
+    ['kiwatule land','Kiwatule Land','kiwatule-land','Land & sites'],
+    ['MUSEUMFAIR2026','ICOM Museum Fair 2026','icom-museum-fair-2026','Institutions & events'],
+    ['ARTECH DECOR','Artech Decor','artech-decor','Commercial'],
+    ['SSEMAGULU MUSEUM','Ssemagulu Museum','ssemagulu-museum','Museums & heritage']
+  ];
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  document.getElementById('works').innerHTML=WORKS.map(function(w){
+    return '<a class="work" href="/projects/'+w[2]+'"><img loading="lazy" alt="" src="/'+encodeURI(w[0])+'/thumbnail.png"><span><small>'+esc(w[3])+'</small>'+esc(w[1])+'</span></a>';
+  }).join('');
+  document.getElementById('printBtn').onclick=function(){ window.print(); };
+  var share='Have a look at what RealEVR Technologies does: https://realevr.com/brochure.html';
+  document.getElementById('waShare').href='https://wa.me/?text='+encodeURIComponent(share);
+  // add phone / WhatsApp from the site settings, when the team has set them in the admin page
+  fetch('/api/public').then(function(r){return r.json();}).then(function(j){
+    var s=(j&&j.settings)||{}, ul=document.getElementById('contactList'), rows='';
+    (s.phones||[]).forEach(function(p){ rows+='<li><span>'+esc(p.label||'Phone')+'</span><a href="tel:'+esc(String(p.number).replace(/[^+\d]/g,''))+'">'+esc(p.number)+'</a></li>'; });
+    var d=String(s.whatsappNumber||'').replace(/\D/g,'');
+    if(d) rows+='<li><span>WhatsApp</span><a target="_blank" rel="noopener" href="https://wa.me/'+d+'?text='+encodeURIComponent('Hello RealEVR, I saw your brochure')+'">'+esc(s.whatsappNumber)+'</a></li>';
+    if(rows) ul.insertAdjacentHTML('afterbegin',rows);
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
