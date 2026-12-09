@@ -1,0 +1,336 @@
+// RealEVR HQ gallery: a bright white hallway where every 360° tour hangs as a lit artwork,
+// grouped by category like the rooms of an art gallery. Click a work to step inside the tour.
+// mountGallery({ THREE, me, others, online, onLeave }) -> { show(), hide(), visible, renderNow() }
+
+// [folder on realevr.com, title, /projects/<slug>, category]
+const PROJECTS = [
+  ['CADENZA RESIDENCE', 'Cadenza Residence', 'cadenza-residence', 'Apartments'],
+  ['LA ROSE ROYAL APARTMENTS', 'La Rose Royal Apartments', 'la-rose-royal-apartments', 'Apartments'],
+  ['the OAK TREE APARTMENTS', 'The Oak Tree Apartments', 'the-oak-tree-apartments', 'Apartments'],
+  ['YIHAI APARTMENTS', 'Yihai Apartments', 'yihai-apartments', 'Apartments'],
+  ['NAGURU PEARL APARTMENTS', 'Naguru Pearl Apartments', 'naguru-pearl-apartments', 'Real estate'],
+  ['DIAMONDCOURTS', 'Diamond Courts', 'diamond-courts', 'Real estate'],
+  ['lowehomes', 'Lowe Homes', 'lowe-homes', 'Real estate'],
+  ['2 BHK KIWATULE', 'Kiwatule 2-Bedroom', 'kiwatule-2-bedroom-home', 'Real estate'],
+  ['2 BHK KIWATULE 1', 'Kiwatule 2-Bedroom (1st floor)', 'kiwatule-2-bedroom-1st-floor', 'Real estate'],
+  ['MARYANNE BNB', 'Maryanne 2BR BnB', 'maryanne-2br-bnb', 'Real estate'],
+  ['MARYANNE RENTAL', 'Maryanne 2BR Rental', 'maryanne-2br-rental', 'Real estate'],
+  ['openbookpropertiesshowroom', 'Open Book Properties Showroom', 'open-book-properties-showroom', 'Real estate'],
+  ['openbookpropertiesoffplan', 'Open Book Off-Plan Model', 'open-book-properties-off-plan-model', 'Real estate'],
+  ['openbookpropertiesland', 'Open Book Properties Land', 'open-book-properties-land', 'Real estate'],
+  ['house 1 expo', 'Rentify Expo House 1', 'rentify-expo-house-1', 'Real estate'],
+  ['house 2 expo', 'Rentify Expo House 2', 'rentify-expo-house-2', 'Real estate'],
+  ['kiwatule land', 'Kiwatule Land', 'kiwatule-land', 'Land & sites'],
+  ['Chicken Farm', 'Poultry Farm', 'poultry-farm', 'Land & sites'],
+  ['quarry', 'Quarry Site', 'quarry-site', 'Land & sites'],
+  ['sitevisit', 'Site Visit', 'virtual-site-visit', 'Land & sites'],
+  ['NIIH', 'National ICT Innovation Hub', 'national-ict-innovation-hub', 'Institutions & events'],
+  ['MUSEUMFAIR2026', 'ICOM Museum Fair 2026', 'icom-museum-fair-2026', 'Institutions & events'],
+  ['ARTECH DECOR', 'Artech Decor', 'artech-decor', 'Commercial'],
+  ['MUSEUM OF TECHNOLOGY', 'Museum of Technology (EMOT)', 'museum-of-technology-emot', 'Museums & heritage'],
+  ['SSEMAGULU MUSEUM', 'Ssemagulu Museum', 'ssemagulu-museum', 'Museums & heritage'],
+  ['MUSEUM FAIR', 'ICOM Uganda Museum Fair 2025', 'icom-uganda-museum-fair-2025', 'Museums & heritage'],
+  ['XENSION ART SPACE', 'Xension Art Space', 'xension-art-space', 'Art & galleries'],
+];
+const BASE = (typeof window !== 'undefined' && window.HQ_GALLERY_BASE) || '/';
+const thumbURL = f => BASE + encodeURI(f) + '/thumbnail.png';
+const tourURL = f => BASE + encodeURI(f) + '/index.htm';
+
+// hallway dimensions (metres). The visitor walks down -z.
+const HW = 6.4, HH = 4.6, SPACING = 3.1, ENTRY = 7, GAP = 2.6, EYE = 1.62;
+const ART_W = 1.6, ART_H = .9, ART_Y = 1.62;
+
+const CSS = `
+body.tourmode #game,body.tourmode .vignette,body.tourmode .scan,body.tourmode #hqCredit,
+body.tourmode #hud .tl,body.tourmode #hud .cross,body.tourmode #hud .banner,body.tourmode #hud .prompt,
+body.tourmode #hud .bl,body.tourmode #hud .progress,body.tourmode #hud .tr,body.tourmode #autoBtn,body.tourmode #hud .pad{display:none!important}
+body.tourmode #hud{z-index:3}
+.hqGal{position:fixed;inset:0;z-index:2;background:#f4f2ee;touch-action:none;cursor:grab}
+.hqGal.drag{cursor:grabbing}.hqGal.hot{cursor:pointer}
+.hqGal canvas{display:block;width:100%;height:100%}
+.hqGBar{position:fixed;left:14px;top:14px;z-index:4;display:flex;gap:10px;align-items:center;max-width:calc(100vw - 120px);
+  background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#1d1b18;border-radius:12px;padding:8px 12px;font:13px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.hqGBar b{font-weight:650;letter-spacing:.02em}.hqGBar small{display:block;opacity:.65;font-size:11px}
+.hqGBar button,.hqGNav button{all:unset;cursor:pointer;font-size:12px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,.06);white-space:nowrap}
+.hqGBar button:hover,.hqGNav button:hover{background:rgba(0,0,0,.12)}
+.hqGNav{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:4;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,900px);
+  background:rgba(255,255,255,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:12px;padding:6px;font:12px system-ui,sans-serif;color:#1d1b18;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.hqGNav button.on{background:#1d1b18;color:#fff}
+.hqGHint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:4;font:12px system-ui,sans-serif;color:#1d1b18;background:rgba(255,255,255,.7);padding:6px 12px;border-radius:999px;transition:opacity .8s;pointer-events:none}
+.hqGLabel{position:fixed;z-index:4;pointer-events:none;transform:translate(-50%,-100%);font:600 12px system-ui,sans-serif;color:#fff;background:#1d1b18;padding:6px 10px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .2s}
+.hqGBox{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.82);display:none;place-items:center}
+.hqGBox.on{display:grid}
+.hqGBox .in{position:relative;width:min(96vw,1400px);height:min(88vh,860px);background:#000;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.hqGBox iframe{width:100%;height:100%;border:0}
+.hqGBox .top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));color:#fff;font:600 13px system-ui,sans-serif;pointer-events:none}
+.hqGBox .top>*{pointer-events:auto}.hqGBox a,.hqGBox button{all:unset;cursor:pointer;background:rgba(255,255,255,.16);padding:6px 10px;border-radius:8px;font:12px system-ui,sans-serif;margin-left:6px}
+.hqBack{all:unset;position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:4;cursor:pointer;background:rgba(12,13,16,.75);color:#f3efe8;font:600 12px system-ui,sans-serif;padding:8px 12px;border-radius:10px}
+.hqFloat{position:fixed;right:16px;top:70px;z-index:4;display:flex;flex-direction:column;gap:14px;align-items:flex-end;pointer-events:none}
+.hqP{display:flex;align-items:center;gap:8px;animation:hqBob 3.2s ease-in-out infinite}
+.hqP i{font-style:normal;font:600 12px system-ui,sans-serif;color:#1d1b18;background:rgba(255,255,255,.85);padding:4px 8px;border-radius:999px;white-space:nowrap}
+.hqP .ph{width:58px;height:58px;border-radius:50%;background:#bbb center/cover no-repeat;border:3px solid var(--c);box-shadow:0 10px 22px rgba(0,0,0,.18),0 0 0 4px rgba(255,255,255,.7);
+  display:grid;place-items:center;color:#fff;font:700 20px system-ui,sans-serif}
+.hqP.me .ph{width:66px;height:66px}
+@keyframes hqBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@media (max-width:640px){.hqGBar small{display:none}.hqP .ph{width:44px;height:44px}.hqP.me .ph{width:50px;height:50px}.hqP i{display:none}.hqGNav{bottom:66px;font-size:11px}}
+`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const initials = n => (n || 'Guest').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const loadImg = src => new Promise(res => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+
+// ---------- layout: categories in order, works alternating left / right ----------
+function layout() {
+  const cats = []; for (const p of PROJECTS) { let c = cats.find(c => c.name === p[3]); if (!c) cats.push(c = { name: p[3], works: [] }); c.works.push(p); }
+  let z = -ENTRY; const works = [];
+  for (const c of cats) {
+    c.z0 = z + 1.2; // where the hanging sign sits
+    c.works.forEach((p, i) => {
+      const side = i % 2 ? 1 : -1; if (i % 2 === 0 && i) z -= SPACING;
+      works.push({ p, cat: c.name, side, z: z - (side > 0 ? SPACING / 2 : 0) });
+    });
+    z -= SPACING + GAP; c.z1 = z + GAP / 2;
+  }
+  return { cats, works, end: z - 2 };
+}
+
+// ---------- canvas helpers ----------
+function canvasTex(THREE, w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); draw(x, w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function glowTex(THREE, inner = 'rgba(255,248,236,.9)') {
+  return canvasTex(THREE, 128, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, inner); g.addColorStop(1, 'rgba(255,248,236,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+}
+function cone(THREE) { // picture-light wash: bright at the top, fading down the wall
+  return canvasTex(THREE, 128, 256, (x, w, h) => {
+    const g = x.createRadialGradient(w / 2, 0, 4, w / 2, h * .1, h * .95); g.addColorStop(0, 'rgba(255,246,228,.95)'); g.addColorStop(.45, 'rgba(255,246,228,.35)'); g.addColorStop(1, 'rgba(255,246,228,0)');
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+  });
+}
+
+// ---------- the building ----------
+function build(THREE, scene, L) {
+  const len = -L.end + ENTRY, zc = (L.end + 2) / 2;
+  const wallM = new THREE.MeshStandardMaterial({ color: 0xf6f4f0, roughness: .92 });
+  const floorTex = canvasTex(THREE, 512, 512, (x, w, h) => { // pale oak planks
+    x.fillStyle = '#c9b18c'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 8; i++) { const y = i * h / 8; x.fillStyle = `hsl(33,${30 + (i * 7) % 10}%,${66 + (i * 13) % 8}%)`; x.fillRect(0, y + 1, w, h / 8 - 2);
+      for (let k = 0; k < 40; k++) { x.fillStyle = 'rgba(120,90,60,.05)'; x.fillRect(Math.random() * w, y + Math.random() * h / 8, 60 + Math.random() * 120, 1); }
+      x.fillStyle = 'rgba(90,70,50,.18)'; x.fillRect(((i * 197) % w), y, 2, h / 8); }
+  });
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(HW / 2.4, len / 2.4);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(HW, len), new THREE.MeshStandardMaterial({ map: floorTex, roughness: .38, metalness: 0, envMapIntensity: .9 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, zc); scene.add(floor);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HW, len), new THREE.MeshBasicMaterial({ color: 0xefece7 }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, HH, zc); scene.add(ceil);
+  for (const s of [-1, 1]) {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(len, HH), wallM); w.rotation.y = -s * Math.PI / 2; w.position.set(s * HW / 2, HH / 2, zc); scene.add(w);
+    // white skirting and a shadow gap at the floor
+    const sk = new THREE.Mesh(new THREE.BoxGeometry(.02, .12, len), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6 })); sk.position.set(s * (HW / 2 - .01), .06, zc); scene.add(sk);
+    // cove light: a glowing reveal where wall meets ceiling
+    const cove = new THREE.Mesh(new THREE.PlaneGeometry(len, .05), new THREE.MeshBasicMaterial({ color: 0xfff6e8 })); cove.rotation.y = -s * Math.PI / 2; cove.position.set(s * (HW / 2 - .005), HH - .18, zc); scene.add(cove);
+    const wash = new THREE.Mesh(new THREE.PlaneGeometry(len, 1.4), new THREE.MeshBasicMaterial({ map: canvasTex(THREE, 4, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,246,230,.55)'); g.addColorStop(1, 'rgba(255,246,230,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false }));
+    wash.rotation.y = -s * Math.PI / 2; wash.position.set(s * (HW / 2 - .006), HH - .9, zc); scene.add(wash);
+    // soft contact shadow along the floor
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(len, .5), new THREE.MeshBasicMaterial({ map: canvasTex(THREE, 4, 64, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(60,50,40,.22)'); g.addColorStop(1, 'rgba(60,50,40,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false }));
+    sh.rotation.x = -Math.PI / 2; sh.rotation.z = s > 0 ? Math.PI / 2 : -Math.PI / 2; sh.position.set(s * (HW / 2 - .25), .004, zc); scene.add(sh);
+  }
+  // two continuous linear light slots in the ceiling, and their reflection-friendly glow
+  for (const x of [-1.1, 1.1]) {
+    const slot = new THREE.Mesh(new THREE.PlaneGeometry(.09, len - 1), new THREE.MeshBasicMaterial({ color: 0xffffff })); slot.rotation.x = Math.PI / 2; slot.position.set(x, HH - .002, zc); scene.add(slot);
+  }
+  // end walls: entrance (behind you) and a bright far wall with the RealEVR mark
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(HW, HH), wallM); back.position.set(0, HH / 2, 2); back.rotation.y = Math.PI; scene.add(back);
+  const far = new THREE.Mesh(new THREE.PlaneGeometry(HW, HH), new THREE.MeshBasicMaterial({ map: canvasTex(THREE, 1024, 736, (x, w, h) => {
+    const g = x.createRadialGradient(w / 2, h * .45, 20, w / 2, h * .45, w * .7); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#ebe6de'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#1d1b18'; x.textAlign = 'center'; x.font = '600 64px system-ui,sans-serif'; x.fillText('RealEVR', w / 2, h * .45);
+    x.font = '24px system-ui,sans-serif'; x.fillStyle = '#6b655c'; x.fillText('Want your space here? realevr.com/contact', w / 2, h * .45 + 50);
+  }) }));
+  far.position.set(0, HH / 2, L.end); scene.add(far);
+  // entrance lettering on the first stretch of wall
+  const intro = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(THREE, 1040, 440, (x, w, h) => {
+    x.fillStyle = '#1d1b18'; x.font = '600 76px system-ui,sans-serif'; x.fillText('The RealEVR Gallery', 0, 110);
+    x.font = '30px system-ui,sans-serif'; x.fillStyle = '#6b655c';
+    ['Every space we have captured in 360°, hung room by room.', 'Walk the hall and click any work to step inside it.'].forEach((t, i) => x.fillText(t, 0, 200 + i * 46));
+    x.font = '600 24px system-ui,sans-serif'; x.fillStyle = '#b07a35'; x.fillText(`${PROJECTS.length} TOURS · KAMPALA, UGANDA`, 0, 340);
+  }) }));
+  intro.rotation.y = Math.PI / 2; intro.position.set(-HW / 2 + .01, 1.85, -3.2); scene.add(intro);
+}
+
+// a hanging sign across the hall at the start of each category
+function catSign(THREE, scene, c) {
+  const t = canvasTex(THREE, 1024, 220, (x, w, h) => {
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
+    x.fillStyle = '#1d1b18'; x.textAlign = 'center'; x.font = '600 64px system-ui,sans-serif'; x.fillText(c.name.toUpperCase(), w / 2, 112);
+    x.font = '26px system-ui,sans-serif'; x.fillStyle = '#8a8378'; x.fillText(`${c.works.length} ${c.works.length === 1 ? 'tour' : 'tours'}`, w / 2, 168);
+  });
+  const g = new THREE.Group();
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(3.4, .73, .04), [0, 0, 0, 0, 1, 1].map(i => i ? new THREE.MeshBasicMaterial({ map: t }) : new THREE.MeshStandardMaterial({ color: 0xffffff })));
+  g.add(panel);
+  for (const sx of [-1.4, 1.4]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .6), new THREE.MeshBasicMaterial({ color: 0x9a948b })); w.position.set(sx, .66, 0); g.add(w); }
+  g.position.set(0, HH - 1.05, c.z0); scene.add(g);
+}
+
+// a doorway between rooms, a bench and a plant in each room
+function room(THREE, scene, c) {
+  const white = new THREE.MeshStandardMaterial({ color: 0xf8f6f2, roughness: .9 });
+  const z = c.z0 + 1.0;
+  for (const s of [-1, 1]) { const jamb = new THREE.Mesh(new THREE.BoxGeometry(.55, HH, .5), white); jamb.position.set(s * (HW / 2 - .275), HH / 2, z); scene.add(jamb); }
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(HW, .5, .5), white); lintel.position.set(0, HH - .25, z); scene.add(lintel);
+  const bench = new THREE.Group(); const oak = new THREE.MeshStandardMaterial({ color: 0xa57a4e, roughness: .55 }), blk = new THREE.MeshStandardMaterial({ color: 0x24211d, roughness: .5 });
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.7, .07, .5), oak); top.position.y = .44; bench.add(top);
+  for (const sx of [-.7, .7]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(.05, .42, .42), blk); leg.position.set(sx, .21, 0); bench.add(leg); }
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .9), new THREE.MeshBasicMaterial({ map: glowTex(THREE, 'rgba(70,55,40,.35)'), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .003; bench.add(sh);
+  bench.rotation.y = Math.PI / 2; bench.position.set(0, 0, c.z0 - 3.6); if (c.works.length > 2) scene.add(bench);
+  const pot = new THREE.Group(); const potM = new THREE.MeshStandardMaterial({ color: 0xece8e1, roughness: .7 });
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(.24, .19, .5, 24), potM); p.position.y = .25; pot.add(p);
+  const leafM = new THREE.MeshStandardMaterial({ color: 0x4f6b3a, roughness: .8, side: THREE.DoubleSide });
+  for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 8), leafM); const a = i * 2.4, r = .1 + (i % 3) * .07; l.scale.set(.6, 1.5, .25); l.position.set(Math.cos(a) * r, .7 + (i % 4) * .14, Math.sin(a) * r); l.rotation.set(Math.cos(a) * .5, a, Math.sin(a) * .5); pot.add(l); }
+  pot.position.set((c.works.length % 2 ? 1 : -1) * (HW / 2 - .45), 0, c.z0 + .25); scene.add(pot);
+}
+
+// a framed, lit work with a small plaque
+function artwork(THREE, scene, w, glow, coneT) {
+  const g = new THREE.Group(); const s = w.side;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(ART_W + .3, ART_H + .3, .045), new THREE.MeshStandardMaterial({ color: 0x2a2520, roughness: .5 }));
+  const mat = new THREE.Mesh(new THREE.PlaneGeometry(ART_W + .26, ART_H + .26), new THREE.MeshStandardMaterial({ color: 0xfbfaf7, roughness: .95 })); mat.position.z = .026;
+  const imgM = new THREE.MeshBasicMaterial({ color: 0xd8d4cc });
+  const img = new THREE.Mesh(new THREE.PlaneGeometry(ART_W, ART_H), imgM); img.position.z = .028;
+  const plaque = new THREE.Mesh(new THREE.PlaneGeometry(.5, .2), new THREE.MeshBasicMaterial({ map: canvasTex(THREE, 500, 200, (x, cw, ch) => {
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch); x.fillStyle = '#1d1b18'; x.font = '600 30px system-ui,sans-serif';
+    let t = w.p[1]; while (x.measureText(t).width > cw - 40 && t.length > 4) t = t.slice(0, -2); if (t !== w.p[1]) t += '…';
+    x.fillText(t, 20, 58); x.font = '22px system-ui,sans-serif'; x.fillStyle = '#8a8378'; x.fillText(w.cat + ' · 360° tour', 20, 100);
+    x.fillStyle = '#b07a35'; x.font = '600 22px system-ui,sans-serif'; x.fillText('Click to step inside →', 20, 160);
+  }) }));
+  plaque.position.set(ART_W / 2 + .5, -ART_H / 2 + .02, .006);
+  const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.2), new THREE.MeshBasicMaterial({ map: coneT, transparent: true, depthWrite: false, opacity: 1 }));
+  wash.position.set(0, .55, -.022);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(.7, .03, .06), new THREE.MeshStandardMaterial({ color: 0x1b1916, roughness: .4 })); lamp.position.set(0, ART_H / 2 + .4, .16);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(.015, .015, .16), lamp.material); arm.position.set(0, ART_H / 2 + .4, .08);
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.1), new THREE.MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false, opacity: .55 }));
+  pool.rotation.x = -Math.PI / 2; pool.position.set(0, -ART_Y + .006, .55);
+  g.add(wash, frame, mat, img, plaque, lamp, arm, pool);
+  g.position.set(s * (HW / 2 - .03), ART_Y, w.z); g.rotation.y = -s * Math.PI / 2;
+  scene.add(g);
+  img.userData.work = w; frame.userData.work = w; mat.userData.work = w;
+  w.group = g; w.img = img; w.imgM = imgM; w.loaded = false;
+  return [img, frame, mat];
+}
+
+function bubble(p, i) {
+  const el = document.createElement('div'); el.className = 'hqP' + (p.me ? ' me' : ''); el.style.setProperty('--c', p.color || '#f2a541');
+  el.style.animationDelay = (-(i * .7) % 3.2) + 's';
+  el.innerHTML = `<i>${esc(p.me ? 'You' : p.name)}</i><div class="ph">${p.face ? '' : esc(initials(p.name))}</div>`;
+  if (p.face) el.querySelector('.ph').style.backgroundImage = `url("${p.face}")`;
+  return el;
+}
+
+export function mountGallery({ THREE, me = () => ({}), others = () => [], online = () => 1, onLeave }) {
+  if (!document.getElementById('hqGalCss')) { const s = document.createElement('style'); s.id = 'hqGalCss'; s.textContent = CSS; document.head.appendChild(s); }
+  const L = layout();
+  const wrap = document.createElement('div'); wrap.className = 'hqGal';
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  wrap.appendChild(renderer.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f2ee);
+  scene.fog = new THREE.Fog(0xf4f2ee, 18, 46);
+  const camera = new THREE.PerspectiveCamera(62, 1, .05, 80);
+  // bright, soft, gallery-white light: a studio environment plus a warm fill
+  import('three/addons/environments/RoomEnvironment.js').then(({ RoomEnvironment }) => {
+    const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .9; dirty = 3;
+  }).catch(() => {});
+  scene.add(new THREE.HemisphereLight(0xfffaf2, 0xd9cbb4, 1.6));
+  const dl = new THREE.DirectionalLight(0xfff3e2, .6); dl.position.set(.5, 4, 1); scene.add(dl);
+  build(THREE, scene, L);
+  L.cats.forEach(c => { catSign(THREE, scene, c); room(THREE, scene, c); });
+  const glow = glowTex(THREE), coneT = cone(THREE);
+  const pickables = L.works.flatMap(w => artwork(THREE, scene, w, glow, coneT));
+
+  // ----- UI -----
+  const bar = document.createElement('div'); bar.className = 'hqGBar';
+  bar.innerHTML = `<div><b>The RealEVR Gallery</b><small>${PROJECTS.length} real 360° tours · <span class="n">1</span> online</small></div><button type="button">3D studio</button>`;
+  const nav = document.createElement('div'); nav.className = 'hqGNav';
+  nav.innerHTML = L.cats.map((c, i) => `<button type="button" data-i="${i}">${esc(c.name)}</button>`).join('');
+  const hint = document.createElement('div'); hint.className = 'hqGHint'; hint.textContent = 'Scroll or W/S to walk · drag to look · click a work to step inside';
+  const label = document.createElement('div'); label.className = 'hqGLabel';
+  const float = document.createElement('div'); float.className = 'hqFloat';
+  const box = document.createElement('div'); box.className = 'hqGBox';
+  box.innerHTML = `<div class="in"><iframe allow="fullscreen; xr-spatial-tracking; gyroscope; accelerometer; autoplay" allowfullscreen></iframe><div class="top"><span class="t"></span><span><a target="_blank" rel="noopener">Open full page</a><button type="button">✕ Back to the gallery</button></span></div></div>`;
+  const back = document.createElement('button'); back.type = 'button'; back.className = 'hqBack'; back.textContent = '↩ The RealEVR Gallery'; back.style.display = 'none';
+  document.body.append(wrap, bar, nav, hint, label, float, box, back);
+  setTimeout(() => { hint.style.opacity = 0; }, 9000);
+
+  const openWork = w => { box.querySelector('iframe').src = tourURL(w.p[0]); box.querySelector('.t').textContent = w.p[1]; box.querySelector('a').href = '/projects/' + w.p[2]; box.classList.add('on'); };
+  box.querySelector('button').onclick = () => { box.classList.remove('on'); box.querySelector('iframe').src = 'about:blank'; };
+  box.onclick = e => { if (e.target === box) box.querySelector('button').onclick(); };
+
+  // ----- walking -----
+  const st = { z: 0, x: 0, yaw: 0, pitch: -.02, tz: 0, tx: 0, tyaw: 0, tpitch: -.02 };
+  const zMax = 0.6, zMin = L.end + 3;
+  const clampZ = z => Math.max(zMin, Math.min(zMax, z));
+  const goTo = (z, x = 0, yaw = 0) => { st.tz = clampZ(z); st.tx = x; st.tyaw = yaw; st.tpitch = -.02; };
+  const viewWork = w => goTo(w.z, -w.side * .55, w.side > 0 ? -Math.PI / 2 : Math.PI / 2);
+  nav.onclick = e => { const b = e.target.closest('button'); if (!b) return; const c = L.cats[+b.dataset.i]; goTo(c.z0 + 3.2, 0, 0); };
+  const keys = new Set();
+  const onKey = e => { if (!api.visible || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return; const k = e.key.toLowerCase(); if (e.type === 'keydown') keys.add(k); else keys.delete(k); };
+  addEventListener('keydown', onKey); addEventListener('keyup', onKey);
+  wrap.addEventListener('wheel', e => { e.preventDefault(); const f = new THREE.Vector3(-Math.sin(st.tyaw), 0, -Math.cos(st.tyaw)); st.tz = clampZ(st.tz + f.z * e.deltaY * .006); st.tx = Math.max(-1.6, Math.min(1.6, st.tx + f.x * e.deltaY * .006)); }, { passive: false });
+  let drag = null; const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const pick = (cx, cy) => { const r = renderer.domElement.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(pickables, false)[0]; return h && h.distance < 14 ? h.object.userData.work : null; };
+  wrap.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: st.tyaw, pitch: st.tpitch, moved: 0, t: performance.now() }; wrap.setPointerCapture(e.pointerId); });
+  wrap.addEventListener('pointermove', e => {
+    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy)); if (drag.moved > 4) { wrap.classList.add('drag'); st.tyaw = drag.yaw + dx * .005; st.tpitch = Math.max(-.6, Math.min(.5, drag.pitch + dy * .004)); } return; }
+    const w = pick(e.clientX, e.clientY); wrap.classList.toggle('hot', !!w);
+    if (w) { label.textContent = w.p[1] + ' · click to step inside'; label.style.left = e.clientX + 'px'; label.style.top = (e.clientY - 14) + 'px'; label.style.opacity = 1; } else label.style.opacity = 0;
+  });
+  wrap.addEventListener('pointerup', e => {
+    wrap.classList.remove('drag'); const d = drag; drag = null; if (!d || d.moved > 6) return;
+    const w = pick(e.clientX, e.clientY); if (!w) { // tap on the floor ahead: walk a few steps
+      goTo(st.tz - 3 * Math.cos(st.tyaw), Math.max(-1.6, Math.min(1.6, st.tx - 3 * Math.sin(st.tyaw))), st.tyaw); return; }
+    const near = Math.abs(w.z - st.z) < 2.2 && Math.abs(st.x + w.side * .55) < 1.2;
+    if (near) openWork(w); else viewWork(w);
+  });
+
+  // ----- presence -----
+  let pkey = '';
+  const drawPeople = () => {
+    const list = [{ me: true, ...(me() || {}) }, ...(others() || [])];
+    bar.querySelector('.n').textContent = Math.max(online?.() || 1, list.length);
+    const k = list.map(p => (p.id || 'me') + (p.face || '') + p.name).join('|'); if (k === pkey) return; pkey = k;
+    float.replaceChildren(...list.slice(0, 8).map(bubble));
+  };
+  drawPeople(); const piv = setInterval(drawPeople, 1000);
+
+  // ----- loop -----
+  let dirty = 3, raf = 0, last = performance.now();
+  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 74 : 62; camera.updateProjectionMatrix(); dirty = 3; };
+  addEventListener('resize', resize); resize();
+  const step = dt => {
+    const f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
+    const tr = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0);
+    if (f) { st.tz = clampZ(st.tz - Math.cos(st.tyaw) * f * dt * 2.6); st.tx = Math.max(-1.6, Math.min(1.6, st.tx - Math.sin(st.tyaw) * f * dt * 2.6)); }
+    if (tr) st.tyaw -= tr * dt * 1.6;
+    const k = 1 - Math.exp(-dt * 3.2);
+    const before = st.z + st.x + st.yaw + st.pitch;
+    st.z += (st.tz - st.z) * k; st.x += (st.tx - st.x) * k; st.yaw += (st.tyaw - st.yaw) * k; st.pitch += (st.tpitch - st.pitch) * k;
+    camera.position.set(st.x, EYE + Math.sin(performance.now() / 900) * .004, st.z);
+    camera.rotation.set(st.pitch, st.yaw, 0, 'YXZ');
+    // lazy-load the works close to you (slow connections first see the nearest)
+    for (const w of L.works) if (!w.loaded && Math.abs(w.z - st.z) < 16) { w.loaded = true; loadImg(thumbURL(w.p[0])).then(img => { if (!img) return; const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; w.imgM.map = t; w.imgM.color.set(0xffffff); w.imgM.needsUpdate = true; dirty = 3; }); }
+    // highlight the active category in the nav
+    const ci = L.cats.findIndex(c => st.z <= c.z0 + 3.5 && st.z > c.z1); nav.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === ci));
+    if (Math.abs(st.z + st.x + st.yaw + st.pitch - before) > 1e-5) dirty = 3;
+  };
+  const renderNow = () => { step(1 / 60); renderer.render(scene, camera); };
+  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); if (dirty > 0) { renderer.render(scene, camera); dirty--; } };
+
+  const api = {
+    visible: false, renderNow, state: st, works: L.works, cats: L.cats, goTo, viewWork,
+    show() { api.visible = true; document.body.classList.add('tourmode'); for (const el of [wrap, bar, nav, float]) el.style.display = ''; back.style.display = 'none'; resize(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); },
+    hide() { api.visible = false; document.body.classList.remove('tourmode'); for (const el of [wrap, bar, nav, float, label]) el.style.display = 'none'; back.style.display = ''; cancelAnimationFrame(raf); onLeave?.(); },
+    destroy() { api.hide(); clearInterval(piv); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('resize', resize); for (const el of [wrap, bar, nav, hint, label, float, box, back]) el.remove(); renderer.dispose(); },
+  };
+  bar.querySelector('button').onclick = () => api.hide(); back.onclick = () => api.show();
+  api.show(); return api;
+}
