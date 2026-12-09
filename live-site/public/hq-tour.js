@@ -3,7 +3,7 @@
 const CSS = `
 body.tourmode #game,body.tourmode .vignette,body.tourmode .scan,body.tourmode #hqCredit,
 body.tourmode #hud .tl,body.tourmode #hud .cross,body.tourmode #hud .banner,body.tourmode #hud .prompt,
-body.tourmode #hud .bl,body.tourmode #hud .progress,Xdisplay:none!important}
+body.tourmode #hud .bl,body.tourmode #hud .progress,body.tourmode #hud .tr,body.tourmode #autoBtn,body.tourmode #hud .pad{display:none!important}
 body.tourmode #hud{z-index:3}
 .hqTour{position:fixed;inset:0;z-index:2;background:#0b0c0f}
 .hqTour iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
