@@ -230,8 +230,10 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   if (!document.getElementById('hqGalCss')) { const s = document.createElement('style'); s.id = 'hqGalCss'; s.textContent = CSS; document.head.appendChild(s); }
   const L = layout();
   const wrap = document.createElement('div'); wrap.className = 'hqGal';
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // phones: lighter renderer (no MSAA, lower resolution, no kept frame buffer)
+  const PHONE = matchMedia('(pointer: coarse), (max-width: 820px)').matches;
+  const renderer = new THREE.WebGLRenderer({ antialias: !PHONE, powerPreference: PHONE ? 'low-power' : 'high-performance', preserveDrawingBuffer: !PHONE });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PHONE ? 1.25 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   wrap.appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f2ee);
@@ -318,7 +320,7 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
     camera.position.set(st.x, EYE + Math.sin(performance.now() / 900) * .004, st.z);
     camera.rotation.set(st.pitch, st.yaw, 0, 'YXZ');
     // lazy-load the works close to you (slow connections first see the nearest)
-    for (const w of L.works) if (!w.loaded && Math.abs(w.z - st.z) < 16) { w.loaded = true; loadImg(thumbURL(w.p[0])).then(img => { if (!img) return; const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; w.imgM.map = t; w.imgM.color.set(0xffffff); w.imgM.needsUpdate = true; dirty = 3; }); }
+    for (const w of L.works) if (!w.loaded && Math.abs(w.z - st.z) < (PHONE ? 9 : 16)) { w.loaded = true; loadImg(thumbURL(w.p[0])).then(img => { if (!img) return; const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; w.imgM.map = t; w.imgM.color.set(0xffffff); w.imgM.needsUpdate = true; dirty = 3; }); }
     // highlight the active category in the nav
     const ci = L.cats.findIndex(c => st.z <= c.z0 + 3.5 && st.z > c.z1); nav.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === ci));
     if (Math.abs(st.z + st.x + st.yaw + st.pitch - before) > 1e-5) dirty = 3;
