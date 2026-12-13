@@ -52,7 +52,7 @@
   .contact ul{list-style:none;margin:0;padding:0} .contact li{margin:4px 0} .contact li span{display:inline-block;width:92px;color:var(--muted);font-size:10px;letter-spacing:.2em;text-transform:uppercase}
   .cta{display:block;text-align:center;padding:16px;border:1px solid var(--amber);color:var(--amber-2);text-decoration:none;font:500 12px var(--mono);letter-spacing:.24em;text-transform:uppercase}
   .foot{color:var(--muted);font-size:10px;margin-top:18px}
-  @media (max-width:640px){ .pad{padding:26px 20px} .grid2,.steps,.contact{grid-template-columns:1fr} .works{grid-template-columns:1fr 1fr} .logo{height:90px} }
+  @media (max-width:640px){ .cover{min-height:auto;gap:34px;background-position:center top} .pad{padding:26px 20px} .grid2,.steps,.contact{grid-template-columns:1fr} .works{grid-template-columns:1fr 1fr} .logo{height:90px} }
   @page{size:A4;margin:0}
   @media print{ body{background:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact} .bar{display:none} .page{margin:0;box-shadow:none;width:210mm;min-height:297mm;page-break-after:always} .cover{min-height:297mm} }
 </style>
@@ -141,9 +141,11 @@
   // add phone / WhatsApp from the site settings, when the team has set them in the admin page
   fetch('/api/public').then(function(r){return r.json();}).then(function(j){
     var s=(j&&j.settings)||{}, ul=document.getElementById('contactList'), rows='';
-    (s.phones||[]).forEach(function(p){ rows+='<li><span>'+esc(p.label||'Phone')+'</span><a href="tel:'+esc(String(p.number).replace(/[^+\d]/g,''))+'">'+esc(p.number)+'</a></li>'; });
-    var d=String(s.whatsappNumber||'').replace(/\D/g,'');
-    if(d) rows+='<li><span>WhatsApp</span><a target="_blank" rel="noopener" href="https://wa.me/'+d+'?text='+encodeURIComponent('Hello RealEVR, I saw your brochure')+'">'+esc(s.whatsappNumber)+'</a></li>';
+    var d=String(s.whatsappNumber||'').replace(/\D/g,''), seen={};
+    var waRow=function(num){ var n=String(num).replace(/\D/g,''); return '<li><span>WhatsApp</span><a target="_blank" rel="noopener" href="https://wa.me/'+n+'?text='+encodeURIComponent('Hello RealEVR, I saw your brochure')+'">'+esc(num)+'</a></li>'; };
+    if(d){ rows+=waRow(s.whatsappNumber); seen[d]=1; }
+    (s.phones||[]).forEach(function(p){ var n=String(p.number||'').replace(/\D/g,''); if(!n||seen[n]) return; seen[n]=1;
+      rows+= /whatsapp/i.test(p.label||'') ? waRow(p.number) : '<li><span>'+esc(p.label||'Phone')+'</span><a href="tel:+'+n+'">'+esc(p.number)+'</a></li>'; });
     if(rows) ul.insertAdjacentHTML('afterbegin',rows);
   }).catch(function(){});
 })();
