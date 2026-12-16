@@ -336,7 +336,7 @@
     var asked = fromUrl(); state.lastContext = context();
     setTopic(asked || state.lastContext, true); render();
     if (asked) open();
-    try { if (INLINE.test(location.pathname)) inline(fromPath(location.pathname)); else if (location.pathname === '/' || /^\/index/.test(location.pathname)) inline(null); } catch (e) { /* never break the page */ }
+    try { if (document.querySelector('[aria-label^="About RealEVR"]')) inline(null); else if (INLINE.test(location.pathname)) inline(fromPath(location.pathname)); } catch (e) { /* never break the page */ }
     setInterval(tick, 1200);
     window.addEventListener('hashchange', function () { var t = fromUrl(); if (t) { setTopic(t, true); open(); } });
   }
