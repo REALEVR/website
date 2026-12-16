@@ -26,3 +26,20 @@ The live site is the Node app on the Asura hosting account (`/home/realevr/reale
 If the site sends a Content-Security-Policy header, allow `https://realevr-phi.vercel.app` for `script-src` and `media-src` (and `img-src`), or copy this folder to `public/media/videos/` on the server and point the script tag there instead; the script loads the videos from its own folder.
 
 Test pages: `/media/videos/` (the full library) and `/media/videos/demo` (a copy of the site's zone label and gallery rooms, to watch the videos follow the visitor).
+
+## Search engines and AI answers (SEO, AEO, GEO)
+
+Built by `tools/build_videos_page.py` from one list of the eight videos (rerun it after any change):
+
+- `index.html` (served at `/media/videos/`): a readable page with each video's title, description and a "What's in this video" summary, plus seven plain questions and answers (renting, buying and short stays in Kampala, 360° tours, who makes them in Uganda, African Heritage Tours, starting a family tree). It carries schema.org data: the organisation, a VideoObject for each video (name, description, thumbnail, upload date, duration, file address, summary) and an FAQPage.
+- `sitemap-videos.xml`: a video sitemap for Google.
+- `videos-ld.json`: the same VideoObject data; `hq-videos.js` adds it to any page that shows a video strip.
+- `llms-videos.txt`: a short Videos section for AI assistants.
+
+To finish on the live site:
+
+1. Add `Sitemap: https://realevr.com/media/videos/sitemap-videos.xml` to robots.txt.
+2. Append the contents of `llms-videos.txt` to the site's `/llms.txt`.
+3. Add `https://realevr.com/media/videos/` to the site's own sitemap and link it from the footer ("Videos").
+
+All facts come from realevr.com and estates.realevr.com as checked on 16 December 2026; prices carry that date.

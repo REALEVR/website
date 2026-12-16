@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://realevr.com/media/videos/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://realevr.com/media/videos/short-1-estates-for-rent.jpg</video:thumbnail_loc>
+      <video:title>Homes for rent in Kampala</video:title>
+      <video:description>Seven homes for rent around Kampala, in Kyanja, Kyebando, Kiwatule, Kisaasi and Kungu Road, from UGX 650,000 a month. Photos, prices and details are on RealEVR Estates.</video:description>
+      <video:content_loc>https://realevr.com/media/videos/short-1-estates-for-rent.mp4</video:content_loc>
+      <video:duration>35</video:duration>
+      <video:publication_date>2026-12-16T09:00:00+03:00</video:publication_date>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://realevr.com/media/videos/short-2-estates-for-sale.jpg</video:thumbnail_loc>
+      <video:title>Homes for sale in Kampala</video:title>
+      <video:description>Four homes for sale around Kampala, in Kisaasi, Nakasero and Kira, from Mint Homes in Kisaasi to La Rose Royal in Nakasero. Prices and details are on RealEVR Estates.</video:description>
+      <video:content_loc>https://realevr.com/media/videos/short-2-estates-for-sale.mp4</video:content_loc>
+      <video:duration>23</video:duration>
+      <video:publication_date>2026-12-16T09:00:00+03:00</video:publication_date>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://realevr.com/media/videos/short-3-estates-short-stays.jpg</video:thumbnail_loc>
+      <video:title>Short stays in Kampala</video:title>
+      <video:description>Furnished short stays around Kampala in Buwate, Muyenga and Najjera, from UGX 120,000 a night. Book a night or a week on RealEVR Estates.</video:description>
+      <video:content_loc>https://realevr.com/media/videos/short-3-estates-short-stays.mp4</video:content_loc>
+      <video:duration>23</video:duration>
+      <video:publication_date>2026-12-16T09:00:00+03:00</video:publication_date>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://realevr.com/media/videos/long-1-estates-kampala-homes.jpg</video:thumbnail_loc>
+      <video:title>Homes in Kampala for rent, sale and short stays</video:title>
+      <video:description>A two-minute look at the homes on RealEVR Estates in December 2026: 4 for sale, 7 for rent and 7 short stays around Kampala.</video:description>
+      <video:content_loc>https://realevr.com/media/videos/long-1-estates-kampala-homes.mp4</video:content_loc>
+      <video:duration>124</video:duration>
+      <video:publication_date>2026-12-16T09:00:00+03:00</video:publication_date>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://realevr.com/media/videos/short-4-realevr-360-tours.jpg</video:thumbnail_loc>
+      <video:title>360° virtual tours in Uganda</video:title>
+      <video:description>RealEVR makes 360° virtual tours of hotels, schools, campuses, offices, homes and heritage sites, so people can step inside before they visit.</video:description>
+      <video:content_loc>https://realevr.com/media/videos/short-4-realevr-360-tours.mp4</video:content_loc>
+      <video:duration>18</video:duration>
+      <video:publication_date>2026-12-16T09:00:00+03:00</video:publication_date>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://realevr.com/media/videos/short-5-african-heritage-tours.jpg</video:thumbnail_loc>
+      <video:title>Uganda&#x27;s heritage in 360°: RealEVR African Heritage Tours</video:title>
+      <video:description>RealEVR African Heritage Tours captures museums and heritage sites in 360°, so visitors anywhere and classrooms at home can step inside.</video:description>
+      <video:content_loc>https://realevr.com/media/videos/short-5-african-heritage-tours.mp4</video:content_loc>
+      <video:duration>17</video:duration>
+      <video:publication_date>2026-12-16T09:00:00+03:00</video:publication_date>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://realevr.com/media/videos/short-6-familytree.jpg</video:thumbnail_loc>
+      <video:title>Start your family tree with FamilyTree</video:title>
+      <video:description>Ask the elders, write down the names they remember, and keep them together in one family tree. Free to start at familytree.floot.app.</video:description>
+      <video:content_loc>https://realevr.com/media/videos/short-6-familytree.mp4</video:content_loc>
+      <video:duration>12</video:duration>
+      <video:publication_date>2026-12-16T09:00:00+03:00</video:publication_date>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://realevr.com/media/videos/long-2-realevr-what-we-do.jpg</video:thumbnail_loc>
+      <video:title>What RealEVR does: 360° tours, heritage, homes and family trees</video:title>
+      <video:description>RealEVR Technologies is a Kampala company that lets people step inside places before they visit: 360° virtual tours, African Heritage Tours, RealEVR Estates and FamilyTree.</video:description>
+      <video:content_loc>https://realevr.com/media/videos/long-2-realevr-what-we-do.mp4</video:content_loc>
+      <video:duration>35</video:duration>
+      <video:publication_date>2026-12-16T09:00:00+03:00</video:publication_date>
+    </video:video>
+  </url>
+</urlset>

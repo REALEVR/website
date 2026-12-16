@@ -165,6 +165,7 @@
     '.hqv-main p{margin:0 0 8px;color:var(--hqv-muted);font-size:13px}' +
     '.hqv-main a.go{display:inline-block;margin-top:2px;padding:9px 13px;background:var(--hqv-gold);color:var(--hqv-ink);text-decoration:none;font:600 12px var(--mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase}' +
     '.hqv-more{margin-top:18px}' +
+    '.hqv-all{display:inline-block;margin-top:18px;color:var(--hqv-gold2);font:600 11px var(--mono,ui-monospace,monospace);letter-spacing:.1em;text-transform:uppercase}' +
     '.hqv-more h4{margin:0 0 8px;font:600 10px var(--mono,ui-monospace,monospace);letter-spacing:.18em;text-transform:uppercase;color:var(--hqv-gold)}' +
     '.hqv-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}' +
     '.hqv-card{all:unset;cursor:pointer;display:block;background:#11131a;border:1px solid rgba(244,237,226,.12)}' +
@@ -247,6 +248,7 @@
     chips.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === state.topic)); });
     var main = VIDEOS[state.current] || VIDEOS[t.list[0]];
     var html = '<div class="hqv-main">' + videoTag(main) + '<h3>' + esc(main.title) + '</h3><p>' + esc(main.sub) + '</p>' + linkTag(main, 'go') + '</div>';
+    var pageLink = '<a class="hqv-all" href="' + esc(BASE) + '#' + (state.current || t.list[0]) + '">All videos, with details</a>';
     var related = t.list.filter(function (id) { return VIDEOS[id] !== main; });
     var others = Object.keys(VIDEOS).filter(function (id) { return VIDEOS[id] !== main && related.indexOf(id) < 0; });
     function cards(ids) {
@@ -257,6 +259,7 @@
     }
     if (related.length) html += '<div class="hqv-more"><h4>Also for you</h4>' + cards(related) + '</div>';
     if (others.length) html += '<div class="hqv-more"><h4>More from RealEVR</h4>' + cards(others) + '</div>';
+    if (!document.getElementById('hqv-page')) html += pageLink;
     body.innerHTML = html;
   }
   function play(id, start) {
@@ -282,6 +285,7 @@
   function strip(topic, heading) {
     var t = TOPIC[topic]; if (!t) return null;
     var ids = t.list.slice(0, topic === 'about' ? 1 : 3);
+    ids.forEach(function (id) { shown[id] = 1; });
     var s = el('section', { class: 'hqv-strip', 'aria-label': 'Videos: ' + t.label });
     s.innerHTML = '<div class="hqv-kick">' + esc(heading || 'Watch') + '</div><div class="hqv-grid">' + ids.map(function (id) {
       var v = VIDEOS[id];
@@ -295,6 +299,17 @@
     [/360|virtual tour/i, 'tours', 'See a 360° tour shoot'], [/famil/i, 'family', 'FamilyTree']];
   // pages that get an inline strip (contact, FAQ and similar pages keep only the side tab)
   var INLINE = /^\/(estates|services|projects|about|industries|art-works|heritage|museums?)(\/|$)/i;
+  // Search engines that run scripts read VideoObject data for the videos a page shows.
+  var shown = {};
+  function addStructuredData() {
+    var ids = Object.keys(shown); if (!ids.length || !window.fetch) return;
+    fetch(BASE + 'videos-ld.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d) return;
+      var list = ids.map(function (k) { var v = d[k]; if (!v) return null; v = JSON.parse(JSON.stringify(v)); delete v.publisher; v['@context'] = 'https://schema.org'; return v; }).filter(Boolean);
+      if (!list.length) return;
+      var s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'hqv-ld'; s.textContent = JSON.stringify(list); document.head.appendChild(s);
+    }).catch(function () {});
+  }
   function inline(pageTopic) {
     var info = document.querySelector('[aria-label^="About RealEVR"]');
     if (info) {
@@ -336,7 +351,7 @@
     var asked = fromUrl(); state.lastContext = context();
     setTopic(asked || state.lastContext, true); render();
     if (asked) open();
-    try { if (document.querySelector('[aria-label^="About RealEVR"]')) inline(null); else if (INLINE.test(location.pathname)) inline(fromPath(location.pathname)); } catch (e) { /* never break the page */ }
+    try { if (document.querySelector('[aria-label^="About RealEVR"]')) inline(null); else if (INLINE.test(location.pathname)) inline(fromPath(location.pathname)); addStructuredData(); } catch (e) { /* never break the page */ }
     setInterval(tick, 1200);
     window.addEventListener('hashchange', function () { var t = fromUrl(); if (t) { setTopic(t, true); open(); } });
   }
