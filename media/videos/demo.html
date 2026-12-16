@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Test page: RealEVR videos following the visitor</title>
+<style>
+  :root{--amber:#f2a541;--amber-2:#ffcf87;--mono:ui-monospace,monospace}
+  body{margin:0;background:#0b0d12;color:#f4ede2;font:400 15px/1.5 system-ui,sans-serif}
+  .hud{position:fixed;left:14px;top:14px;padding:10px 14px;background:rgba(12,14,20,.82);border-left:3px solid #f2a541;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+  .hqGNav{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(12,14,20,.82);padding:8px}
+  .hqGNav button{all:unset;cursor:pointer;padding:6px 9px;border:1px solid #444;font:500 10px var(--mono);text-transform:uppercase}
+  .hqGNav button.on{background:#f2a541;color:#07080c}
+  .test{max-width:720px;margin:90px auto 0;padding:0 18px}
+  .test button{margin:3px;padding:6px 10px}
+  section[aria-label]{margin-top:30px;border-top:1px solid #333;padding-top:10px}
+</style>
+</head>
+<body>
+<div class="hud" id="hud">ZONE 01 <span>—Reception—</span></div>
+<div class="hqGNav" id="nav" style="display:none"><button>Apartments</button><button>Real estate</button><button>Land &amp; sites</button><button>Museums &amp; heritage</button><button>Art &amp; galleries</button></div>
+<div class="test">
+  <p>This page copies the parts of realevr.com that the video script reads: the 3D office zone label (top left), the gallery room buttons and the text version of the home page. Walk to a zone and the Videos tab on the right follows.</p>
+  <p id="zones"></p>
+  <p><button id="gal">Walk the gallery</button> <button id="office">Back to the office</button></p>
+  <section aria-label="About RealEVR Technologies">
+    <h1>Put your place online, in 3D.</h1>
+    <p>We scan, shoot and build immersive 360° virtual tours.</p>
+    <h2>360° virtual tours</h2><p>Interactive walk-throughs.</p>
+    <h2>Museums &amp; heritage</h2><p>Through RealEVR African Heritage Tours we digitise cultural sites.</p>
+    <h2>RealEVR Estates</h2><p>Kampala homes, apartments and BnBs.</p>
+  </section>
+</div>
+<script>
+  var Z=['Reception','360° Tours','Scanning','VR & AR','Heritage','Estates','AI','Art Works','Online Stores','Services','Reviews','Your Project'];
+  var zp=document.getElementById('zones');
+  Z.forEach(function(z,i){var b=document.createElement('button');b.textContent=z;b.onclick=function(){document.getElementById('hud').innerHTML='ZONE '+String(i+1).padStart(2,'0')+' <span>—'+z+'—</span>';};zp.appendChild(b);});
+  var nav=document.getElementById('nav');
+  nav.onclick=function(e){var b=e.target.closest('button');if(!b)return;nav.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});};
+  document.getElementById('gal').onclick=function(){document.getElementById('hud').style.display='none';nav.style.display='';nav.querySelector('button').classList.add('on');};
+  document.getElementById('office').onclick=function(){document.getElementById('hud').style.display='';nav.style.display='none';};
+</script>
+<script src="/media/videos/hq-videos.js" defer></script>
+</body>
+</html>

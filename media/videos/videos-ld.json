@@ -1,0 +1,154 @@
+{
+ "rent": {
+  "@type": "VideoObject",
+  "@id": "https://realevr.com/media/videos/#rent",
+  "name": "Homes for rent in Kampala",
+  "description": "Seven homes for rent around Kampala, in Kyanja, Kyebando, Kiwatule, Kisaasi and Kungu Road, from UGX 650,000 a month. Photos, prices and details are on RealEVR Estates.",
+  "thumbnailUrl": [
+   "https://realevr.com/media/videos/short-1-estates-for-rent.jpg"
+  ],
+  "uploadDate": "2026-12-16T09:00:00+03:00",
+  "duration": "PT35S",
+  "contentUrl": "https://realevr.com/media/videos/short-1-estates-for-rent.mp4",
+  "url": "https://realevr.com/media/videos/#rent",
+  "inLanguage": "en",
+  "keywords": "houses for rent in Kampala, apartments for rent Kampala, Kyanja, Kisaasi, Kiwatule, RealEVR Estates",
+  "abstract": "The video shows seven rental homes one after another, each with its area and monthly rent: homes in Kyanja, Kyebando, Kiwatule, Kisaasi and on Kungu Road, starting from UGX 650,000 a month. Prices are as listed on RealEVR Estates on 16 December 2026. It ends with the address estates.realevr.com.",
+  "publisher": {
+   "@id": "https://realevr.com/#org"
+  }
+ },
+ "sale": {
+  "@type": "VideoObject",
+  "@id": "https://realevr.com/media/videos/#sale",
+  "name": "Homes for sale in Kampala",
+  "description": "Four homes for sale around Kampala, in Kisaasi, Nakasero and Kira, from Mint Homes in Kisaasi to La Rose Royal in Nakasero. Prices and details are on RealEVR Estates.",
+  "thumbnailUrl": [
+   "https://realevr.com/media/videos/short-2-estates-for-sale.jpg"
+  ],
+  "uploadDate": "2026-12-16T09:00:00+03:00",
+  "duration": "PT23S",
+  "contentUrl": "https://realevr.com/media/videos/short-2-estates-for-sale.mp4",
+  "url": "https://realevr.com/media/videos/#sale",
+  "inLanguage": "en",
+  "keywords": "houses for sale in Kampala, apartments for sale Kampala, Nakasero, Kisaasi, Kira, RealEVR Estates",
+  "abstract": "The video shows four homes for sale in Kisaasi, Nakasero and Kira, including Mint Homes in Kisaasi and La Rose Royal in Nakasero. Prices are as listed on RealEVR Estates on 16 December 2026.",
+  "publisher": {
+   "@id": "https://realevr.com/#org"
+  }
+ },
+ "stay": {
+  "@type": "VideoObject",
+  "@id": "https://realevr.com/media/videos/#stay",
+  "name": "Short stays in Kampala",
+  "description": "Furnished short stays around Kampala in Buwate, Muyenga and Najjera, from UGX 120,000 a night. Book a night or a week on RealEVR Estates.",
+  "thumbnailUrl": [
+   "https://realevr.com/media/videos/short-3-estates-short-stays.jpg"
+  ],
+  "uploadDate": "2026-12-16T09:00:00+03:00",
+  "duration": "PT23S",
+  "contentUrl": "https://realevr.com/media/videos/short-3-estates-short-stays.mp4",
+  "url": "https://realevr.com/media/videos/#stay",
+  "inLanguage": "en",
+  "keywords": "short stay Kampala, furnished apartments Kampala, Muyenga, Najjera, Buwate, RealEVR Estates",
+  "abstract": "The video shows four furnished short-stay homes in Buwate, Muyenga and Najjera that can be booked by the night or the week, from UGX 120,000 a night as listed on RealEVR Estates on 16 December 2026.",
+  "publisher": {
+   "@id": "https://realevr.com/#org"
+  }
+ },
+ "homes": {
+  "@type": "VideoObject",
+  "@id": "https://realevr.com/media/videos/#homes",
+  "name": "Homes in Kampala for rent, sale and short stays",
+  "description": "A two-minute look at the homes on RealEVR Estates in December 2026: 4 for sale, 7 for rent and 7 short stays around Kampala.",
+  "thumbnailUrl": [
+   "https://realevr.com/media/videos/long-1-estates-kampala-homes.jpg"
+  ],
+  "uploadDate": "2026-12-16T09:00:00+03:00",
+  "duration": "PT2M4S",
+  "contentUrl": "https://realevr.com/media/videos/long-1-estates-kampala-homes.mp4",
+  "url": "https://realevr.com/media/videos/#homes",
+  "inLanguage": "en",
+  "keywords": "Kampala real estate, houses for rent Kampala, apartments for sale Kampala, Kampala short stay, Uganda property",
+  "abstract": "Chapters: 0:00 intro; 0:04 homes for sale; 0:30 homes for rent; 1:14 short stays; 1:59 where to see every listing (estates.realevr.com). Prices are as listed on 16 December 2026.",
+  "publisher": {
+   "@id": "https://realevr.com/#org"
+  }
+ },
+ "tours": {
+  "@type": "VideoObject",
+  "@id": "https://realevr.com/media/videos/#tours",
+  "name": "360° virtual tours in Uganda",
+  "description": "RealEVR makes 360° virtual tours of hotels, schools, campuses, offices, homes and heritage sites, so people can step inside before they visit.",
+  "thumbnailUrl": [
+   "https://realevr.com/media/videos/short-4-realevr-360-tours.jpg"
+  ],
+  "uploadDate": "2026-12-16T09:00:00+03:00",
+  "duration": "PT18S",
+  "contentUrl": "https://realevr.com/media/videos/short-4-realevr-360-tours.mp4",
+  "url": "https://realevr.com/media/videos/#tours",
+  "inLanguage": "en",
+  "keywords": "virtual tour Uganda, 360 virtual tour Kampala, hotel virtual tour, school virtual tour, RealEVR",
+  "abstract": "The video explains how a RealEVR tour works: we shoot your space in 360°, stitch it into one walk-through, and you share one link on your website, WhatsApp and social media.",
+  "publisher": {
+   "@id": "https://realevr.com/#org"
+  }
+ },
+ "heritage": {
+  "@type": "VideoObject",
+  "@id": "https://realevr.com/media/videos/#heritage",
+  "name": "Uganda's heritage in 360°: RealEVR African Heritage Tours",
+  "description": "RealEVR African Heritage Tours captures museums and heritage sites in 360°, so visitors anywhere and classrooms at home can step inside.",
+  "thumbnailUrl": [
+   "https://realevr.com/media/videos/short-5-african-heritage-tours.jpg"
+  ],
+  "uploadDate": "2026-12-16T09:00:00+03:00",
+  "duration": "PT17S",
+  "contentUrl": "https://realevr.com/media/videos/short-5-african-heritage-tours.mp4",
+  "url": "https://realevr.com/media/videos/#heritage",
+  "inLanguage": "en",
+  "keywords": "Uganda heritage, Uganda museums, virtual museum tour, 360 heritage tour, RealEVR African Heritage Tours",
+  "abstract": "The video shows how a museum or heritage site can stay open to visitors every day, from anywhere, and how schools can take a heritage trip with no bus needed.",
+  "publisher": {
+   "@id": "https://realevr.com/#org"
+  }
+ },
+ "family": {
+  "@type": "VideoObject",
+  "@id": "https://realevr.com/media/videos/#family",
+  "name": "Start your family tree with FamilyTree",
+  "description": "Ask the elders, write down the names they remember, and keep them together in one family tree. Free to start at familytree.floot.app.",
+  "thumbnailUrl": [
+   "https://realevr.com/media/videos/short-6-familytree.jpg"
+  ],
+  "uploadDate": "2026-12-16T09:00:00+03:00",
+  "duration": "PT12S",
+  "contentUrl": "https://realevr.com/media/videos/short-6-familytree.mp4",
+  "url": "https://realevr.com/media/videos/#family",
+  "inLanguage": "en",
+  "keywords": "family tree, genealogy Uganda, know your roots, family history, FamilyTree",
+  "abstract": "The video invites families home for the holidays to ask their elders about the family, write down the names they remember, and start a family tree for free on FamilyTree.",
+  "publisher": {
+   "@id": "https://realevr.com/#org"
+  }
+ },
+ "about": {
+  "@type": "VideoObject",
+  "@id": "https://realevr.com/media/videos/#about",
+  "name": "What RealEVR does: 360° tours, heritage, homes and family trees",
+  "description": "RealEVR Technologies is a Kampala company that lets people step inside places before they visit: 360° virtual tours, African Heritage Tours, RealEVR Estates and FamilyTree.",
+  "thumbnailUrl": [
+   "https://realevr.com/media/videos/long-2-realevr-what-we-do.jpg"
+  ],
+  "uploadDate": "2026-12-16T09:00:00+03:00",
+  "duration": "PT35S",
+  "contentUrl": "https://realevr.com/media/videos/long-2-realevr-what-we-do.mp4",
+  "url": "https://realevr.com/media/videos/#about",
+  "inLanguage": "en",
+  "keywords": "RealEVR, virtual tours Uganda, Kampala, 360 tours, Uganda heritage",
+  "abstract": "The video introduces RealEVR's work: 360° virtual tours for hotels, schools, campuses, offices and homes; African Heritage Tours for museums and heritage sites; RealEVR Estates for homes around Kampala; and FamilyTree to keep a family's names together.",
+  "publisher": {
+   "@id": "https://realevr.com/#org"
+  }
+ }
+}
