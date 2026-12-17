@@ -339,6 +339,7 @@ nav.main a.on,.chipsel button.on,.tabs button.on,.tabbar a.on{background:var(--t
 @media(prefers-reduced-motion:reduce){.slides img{transition:opacity .01s;transform:none}}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.road .car1{left:8%}.road .car2{right:8%}.road .swapbadge{opacity:1}}
+.memb{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between;margin-top:14px;padding:18px 22px;border:1.5px solid var(--theme,#0c0c11)}.memb .big{margin:2px 0 0}.memb .note{max-width:460px}
 </style>
 </head>
 <body>
@@ -439,10 +440,10 @@ const S={
   {id:'s3',status:'completed',mineOwner:true,other:'Grace',myCar:'Toyota Harrier',myBody:'SUV',myPaint:'Black',theirCar:'Toyota Noah',theirBody:'Minivan',theirPaint:'Grey',myPlate:'UBK 482T',theirPlate:'UBA 314M',start:day(-12),end:day(-10),msg:'',checks:[{car:'mine',stage:'pickup',fuel:85,km:83900},{car:'mine',stage:'return',fuel:80,km:84380},{car:'theirs',stage:'pickup',fuel:90,km:133000},{car:'theirs',stage:'return',fuel:95,km:133400}],chat:[]},
  ],
  members:[
-  {name:'Eugene Olupot',email:'eugene@example.com',town:'Kampala',cars:2,licence:true,plan:'Joining fee paid',status:'Active',team:true},
-  {name:'Brenda Nakato',email:'brenda@example.com',town:'Entebbe',cars:1,licence:true,plan:'Joining fee paid',status:'Active'},
-  {name:'Isaac Okello',email:'isaac@example.com',town:'Kampala',cars:1,licence:true,plan:'Joining fee paid',status:'Active'},
-  {name:'Patience Akello',email:'patience@example.com',town:'Gulu',cars:1,licence:false,plan:'Joining fee not yet paid',status:'Waiting for activation'},
+  {name:'Eugene Olupot',email:'eugene@example.com',town:'Kampala',cars:2,licence:true,plan:'Yearly membership paid',status:'Active',team:true},
+  {name:'Brenda Nakato',email:'brenda@example.com',town:'Entebbe',cars:1,licence:true,plan:'Yearly membership paid',status:'Active'},
+  {name:'Isaac Okello',email:'isaac@example.com',town:'Kampala',cars:1,licence:true,plan:'Yearly membership paid',status:'Active'},
+  {name:'Patience Akello',email:'patience@example.com',town:'Gulu',cars:1,licence:false,plan:'Yearly membership not yet paid',status:'Waiting for activation'},
  ],
 };
 const LABEL={requested:['warn','Waiting for a reply'],accepted:['goldc','Confirmed'],in_progress:['good','On the road'],completed:['quiet','Completed'],declined:['bad','Declined'],cancelled:['quiet','Cancelled']};
@@ -453,7 +454,7 @@ const fuelBar=p=>`<div class="fuel"><div class="track" role="meter" aria-valueno
 const readyList=items=>`<ul class="ready">${items.map(([ok,b,s])=>`<li><span class="tick ${ok?'ok':''}" aria-hidden="true">${ok?'✓':''}</span><span><b>${b}</b><small>${s}</small></span></li>`).join('')}</ul>`;
 const planOf=()=>S.plans.find(p=>p.id===S.member.plan)||S.plans[0];
 const ugx=n=>'UGX '+fmt(n);
-const JOIN_FEE=50000;
+const MEMBER_FEE=1000000;
 const rateOf=c=>S.plans.find(p=>p.id===(c.premium?'premium':['Saloon','Hatchback','Wagon'].includes(c.body)?'city':'family'));
 
 /* ---------- views ---------- */
@@ -499,19 +500,20 @@ function welcome(){
   ${[['75%','Fuelled','Every car changes hands with at least 75% fuel, and comes back with what it left with.'],['90d','Serviced','A Swapa service check at least every 90 days or 5,000 km. No check, no swap.'],['100%','Insured','No car goes on the network until the Swapa team has checked its insurance.'],['0','Numbers shared','Requests, handovers and chat all happen in Swapa. Phone numbers stay private.']].map(([n,t,b])=>`<div class="panel"><span class="big">${n}</span><h3>${t}</h3><p>${b}</p></div>`).join('')}
  </div></section>
  <section class="s"><h2>How it works</h2><ol class="steps">
-  ${[['Join','Sign in, pay the one-time joining fee and get your driving permit checked by the Swapa team.'],['Add your ride','List your car. The team inspects it, checks the insurance and services it.'],['Find a match','Pick a car that fits the trip and offer yours for the same dates.'],['Swap and drive','Check each car in the app at pick-up and return. Fuel, km and condition on record.']].map(([t,b],i)=>`<li><b>${i+1}</b><h3>${t}</h3><p>${b}</p></li>`).join('')}
+  ${[['Join','Sign in, pay the yearly membership and get your driving permit checked by the Swapa team.'],['Add your ride','List your car. The team inspects it, checks the insurance and services it.'],['Find a match','Pick a car that fits the trip and offer yours for the same dates.'],['Swap and drive','Check each car in the app at pick-up and return. Fuel, km and condition on record.']].map(([t,b],i)=>`<li><b>${i+1}</b><h3>${t}</h3><p>${b}</p></li>`).join('')}
  </ol></section>
  <section class="s"><h2>Daily rates</h2>${plans(false)}</section>`;
 }
 function plans(choose){
- return `<div class="grid g3" style="padding-top:14px">${S.plans.map((p,i)=>`<div class="panel plan ${i===1?'feat':''}">
+ return `<div class="panel memb"><div><span class="lbl">Yearly membership</span><p class="big">${ugx(MEMBER_FEE)} <span style="font-size:14px;font-weight:600;color:var(--mute)">a year</span></p></div><p class="note" style="margin:0">Paid once a year. It opens the whole network to you, with your car inspected and your insurance and permit checked by the Swapa team.</p></div>
+ <div class="grid g3" style="padding-top:14px">${S.plans.map((p,i)=>`<div class="panel plan ${i===1?'feat':''}">
   ${i===1?'<span class="badge">Most swapped</span>':''}
   <h3>${p.name}</h3>
   <p class="big">${ugx(p.rate)} <span style="font-size:14px;font-weight:600;color:var(--mute)">a day</span></p>
   <p class="price">${p.examples}</p>
   <ul>${p.perks.map(x=>`<li>${x}</li>`).join('')}</ul>
  </div>`).join('')}</div>
- <p class="note" style="margin-top:12px">Draft prices. You pay for each day you drive a swapped car, by the class of that car. Joining costs ${ugx(JOIN_FEE)} once, which covers your first car inspection and the insurance and permit checks.${choose?' The Swapa team takes payment. Nothing is charged in the app.':''}</p>`;
+ <p class="note" style="margin-top:12px">Draft prices. Membership is ${ugx(MEMBER_FEE)} a year, paid once a year. On top of that, you pay for each day you drive a swapped car, by the class of that car.${choose?' The Swapa team takes payment. Nothing is charged in the app.':''}</p>`;
 }
 function home(){
  const needs=S.swaps.filter(s=>s.status==='requested'&&s.mineOwner);
@@ -608,7 +610,7 @@ function membership(){
  const m=S.member;
  return `<div class="ph"><div><h1>${S.me.full}</h1><p>Your profile, daily rates and what's left before you can swap.</p></div></div>
  <div class="grid g2">
-  <div class="panel card"><h2 style="font-size:20px">Ready to swap?</h2>${readyList([[true,'Profile complete','Phone, town and network rules done'],[m.licence,'Driving licence checked','Checked by the Swapa team in person. Your permit number isn\'t stored.'],[m.planStatus==='active','Membership active',m.planStatus==='active'?`Joining fee of ${ugx(JOIN_FEE)} paid`:'Waiting for the Swapa team to confirm your joining fee']])}</div>
+  <div class="panel card"><h2 style="font-size:20px">Ready to swap?</h2>${readyList([[true,'Profile complete','Phone, town and network rules done'],[m.licence,'Driving licence checked','Checked by the Swapa team in person. Your permit number isn\'t stored.'],[m.planStatus==='active','Membership active',m.planStatus==='active'?`Yearly membership of ${ugx(MEMBER_FEE)} paid`:'Waiting for the Swapa team to confirm your yearly membership']])}</div>
   <div class="panel card"><h2 style="font-size:20px">The rules</h2>
    <ul style="margin:0;padding-left:18px;color:var(--mute);display:grid;gap:5px;font-size:15px">${["Hand over my car serviced, clean and with at least 75% fuel.","Return the car I get with at least the fuel it had at pick-up.","Record a check in the app at every pick-up and return.","Arrange swaps only through Swapa and keep members' details private.","Report any damage or problem in the app straight away.","Bring my car to the Swapa service centre every 90 days or 5,000 km."].map(r=>`<li>${r}</li>`).join('')}</ul>
    <p class="note good">✓ You've accepted the rules.</p></div>
@@ -695,7 +697,7 @@ document.addEventListener('click',e=>{
  if(d.pause){const c=S.mine.find(x=>x.id===d.pause);c.status=c.status==='active'?'paused':'active';toast(c.status==='paused'?'Car paused. Members can\'t request it.':'Car back on the network');render();return}
  if('add' in d||d.edit){open(`<div class="dlg"><h2>${d.edit?'Edit car details':'Add a car to your garage'}</h2><p class="sub">Make, model, year, number plate, body, colour, gearbox, fuel, seats, odometer and insurance details go here. Members only see the make, model and specs, never the plate or your contact details.</p><p class="note">The full form works in the real app.</p><div class="acts" style="justify-content:flex-end"><button class="btn" data-close>Close</button></div></div>`);return}
  if(d.lic){const m=S.members[+d.lic];m.licence=!m.licence;toast(m.licence?'Permit marked as checked':'Permit check removed');render();return}
- if(d.activate){const m=S.members[+d.activate];m.status='Active';m.plan='Joining fee paid';toast(`${m.name.split(' ')[0]} is now an active member`);render();return}
+ if(d.activate){const m=S.members[+d.activate];m.status='Active';m.plan='Yearly membership paid';toast(`${m.name.split(' ')[0]} is now an active member`);render();return}
  if(d.ins){t.classList.toggle('on');t.setAttribute('aria-checked',t.classList.contains('on'));toast(t.classList.contains('on')?'Insurance verified':'Insurance check removed');return}
  if(d.svc){open(`<div class="dlg"><h2>Service check <span class="plate">${esc(d.svc)}</span></h2><p class="sub">Tick each item that meets the Swapa standard. The car passes only when every item is ticked.</p><div class="checks">${['Engine oil and filter','Tyres and spare','Brakes','Lights and indicators','Coolant, brake and washer fluids','Battery','Clean inside and out'].map(x=>`<label><input type="checkbox" checked> ${x}</label>`).join('')}</div><div class="acts" style="justify-content:flex-end"><button class="btn out" data-close>Cancel</button><button class="btn" data-close data-svcdone>Record pass</button></div></div>`);return}
 });
