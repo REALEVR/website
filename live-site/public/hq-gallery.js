@@ -35,6 +35,9 @@ const PROJECTS = [
 const BASE = (typeof window !== 'undefined' && window.HQ_GALLERY_BASE) || '/';
 const thumbURL = f => BASE + encodeURI(f) + '/thumbnail.png';
 const tourURL = f => BASE + encodeURI(f) + '/index.htm';
+// A home that isn't built yet, shown as a model on a plinth. Not one of the captured places above.
+const SHOW_HOME = { p: ['show-home', '3D show home', '', 'Built in 3D'], page: BASE + 'show-home/', side: 1, z: -4.6, x: 1.75 };
+const HOME_SCALE = 1 / 11, PLINTH_H = .82;
 
 // hallway dimensions (metres). The visitor walks down -z.
 const HW = 6.4, HH = 4.6, SPACING = 3.1, ENTRY = 7, GAP = 2.6, EYE = 1.62;
@@ -53,7 +56,7 @@ body.tourmode #hud{z-index:3}
 .hqGBar b{font:700 16px var(--display,sans-serif);letter-spacing:.08em;color:var(--paper,#f4ede2)}.hqGBar small{display:block;color:var(--muted,#a59d90);font-size:10px;margin-top:2px}
 .hqGBar button,.hqGNav button{all:unset;cursor:pointer;font:500 10px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;padding:8px 11px;border:1px solid var(--line,rgba(255,236,210,.14));color:var(--paper,#f4ede2);white-space:nowrap;transition:border-color .2s,color .2s}
 .hqGBar button:hover,.hqGNav button:hover{border-color:var(--amber,#f2a541);color:var(--amber-2,#ffcf87)}
-.hqGNav{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:4;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,980px);
+.hqGNav{position:fixed;left:50%;bottom:86px;width:max-content;transform:translateX(-50%);z-index:4;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,980px);
   background:var(--panel,rgba(12,14,20,.82));border:1px solid var(--line,rgba(255,236,210,.14));border-top:3px solid var(--amber,#f2a541);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:8px}
 .hqGNav button.on{border-color:var(--amber,#f2a541);background:var(--amber,#f2a541);color:var(--ink,#07080c)}
 .hqGHint{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:4;font:500 10px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--paper,#f4ede2);background:var(--panel,rgba(12,14,20,.82));border:1px solid rgba(95,227,255,.4);border-right:3px solid var(--cyan,#5fe3ff);padding:8px 12px;transition:opacity .8s;pointer-events:none}
@@ -218,6 +221,37 @@ function artwork(THREE, scene, w, glow, coneT) {
   return [img, frame, mat];
 }
 
+// ---------- the show home: a turnable model with its roof off ----------
+const bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)).buffer;
+function showHome(THREE, scene, onReady) {
+  const g = new THREE.Group(); g.position.set(SHOW_HOME.x, 0, SHOW_HOME.z); scene.add(g);
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.5, PLINTH_H, 1.35), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .8 })); plinth.position.y = PLINTH_H / 2; g.add(plinth);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.1), new THREE.MeshBasicMaterial({ map: glowTex(THREE, 'rgba(70,55,40,.4)'), transparent: true, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .003; g.add(shadow);
+  const sign = canvasTex(THREE, 900, 300, (x, w, h) => {
+    x.fillStyle = '#1d1b18'; x.fillRect(0, 0, w, h); x.fillStyle = '#f7f4ee'; x.font = '600 74px system-ui,sans-serif'; x.fillText('3D show home', 44, 112);
+    x.font = '34px system-ui,sans-serif'; x.fillStyle = '#cfc6b8'; x.fillText('Not built yet. Walk through it today.', 44, 172);
+    x.font = '600 34px system-ui,sans-serif'; x.fillStyle = '#f2a541'; x.fillText('Click to step inside →', 44, 246);
+  });
+  const signM = new THREE.MeshBasicMaterial({ map: sign });
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .4), signM); front.position.set(0, .5, .681); g.add(front);
+  const side = new THREE.Mesh(new THREE.PlaneGeometry(1.1, .367), signM); side.rotation.y = -Math.PI / 2; side.position.set(-.756, .5, 0); g.add(side);
+  const turn = new THREE.Group(); turn.position.y = PLINTH_H + .025; g.add(turn);
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(1.5, PLINTH_H + .35, 1.35), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = (PLINTH_H + .35) / 2; g.add(hit);
+  hit.userData.work = SHOW_HOME;
+  fetch(SHOW_HOME.page + 'models/show-home.json').then(r => { if (!r.ok) throw new Error('The model answered ' + r.status); return r.json(); }).then(file => {
+    const home = new THREE.Group();
+    for (const part of file.parts) {
+      const geo = new THREE.BufferGeometry(), glass = part.kind === 'glass';
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(Float32Array.from(new Int16Array(bytes(part.v)), mm => mm / 1000), 3));
+      geo.setIndex(new THREE.BufferAttribute(new Uint32Array(bytes(part.i)), 1));
+      home.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: part.color, roughness: glass ? .2 : .85, flatShading: true, transparent: glass, opacity: glass ? .4 : 1, envMapIntensity: .6 })));
+    }
+    const mid = new THREE.Box3().setFromObject(home).getCenter(new THREE.Vector3()); home.position.set(-mid.x, .25, -mid.z);
+    turn.scale.setScalar(HOME_SCALE); turn.add(home); onReady();
+  }).catch(err => console.warn('show home model', err));
+  return { hit, turn };
+}
+
 function bubble(p, i) {
   const el = document.createElement('div'); el.className = 'hqP' + (p.me ? ' me' : ''); el.style.setProperty('--c', p.color || '#f2a541');
   el.style.animationDelay = (-(i * .7) % 3.2) + 's';
@@ -249,12 +283,14 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   L.cats.forEach(c => { catSign(THREE, scene, c); room(THREE, scene, c); });
   const glow = glowTex(THREE), coneT = cone(THREE);
   const pickables = L.works.flatMap(w => artwork(THREE, scene, w, glow, coneT));
+  const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const model = showHome(THREE, scene, () => { dirty = 3; }); model.turn.rotation.y = .5; pickables.push(model.hit);
 
   // ----- UI -----
   const bar = document.createElement('div'); bar.className = 'hqGBar';
   bar.innerHTML = `<div><b>The RealEVR Gallery</b><small>${PROJECTS.length} real 360° tours · <span class="n">1</span> online</small></div><button type="button">3D studio</button>`;
   const nav = document.createElement('div'); nav.className = 'hqGNav';
-  nav.innerHTML = L.cats.map((c, i) => `<button type="button" data-i="${i}">${esc(c.name)}</button>`).join('');
+  nav.innerHTML = L.cats.map((c, i) => `<button type="button" data-i="${i}">${esc(c.name)}</button>`).join('') + '<button type="button" data-home>3D show home</button>';
   const hint = document.createElement('div'); hint.className = 'hqGHint'; hint.textContent = 'Scroll or W/S to walk · drag to look · click a work to step inside';
   const label = document.createElement('div'); label.className = 'hqGLabel';
   const float = document.createElement('div'); float.className = 'hqFloat';
@@ -264,7 +300,7 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   document.body.append(wrap, bar, nav, hint, label, float, box, back);
   setTimeout(() => { hint.style.opacity = 0; }, 9000);
 
-  const openWork = w => { box.querySelector('iframe').src = tourURL(w.p[0]); box.querySelector('.t').textContent = w.p[1]; box.querySelector('a').href = '/projects/' + w.p[2]; box.classList.add('on'); };
+  const openWork = w => { box.querySelector('iframe').src = w.page || tourURL(w.p[0]); box.querySelector('.t').textContent = w.p[1]; box.querySelector('a').href = w.page || '/projects/' + w.p[2]; box.classList.add('on'); };
   box.querySelector('button').onclick = () => { box.classList.remove('on'); box.querySelector('iframe').src = 'about:blank'; };
   box.onclick = e => { if (e.target === box) box.querySelector('button').onclick(); };
 
@@ -273,8 +309,9 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   const zMax = 0.6, zMin = L.end + 3;
   const clampZ = z => Math.max(zMin, Math.min(zMax, z));
   const goTo = (z, x = 0, yaw = 0) => { st.tz = clampZ(z); st.tx = x; st.tyaw = yaw; st.tpitch = -.02; };
-  const viewWork = w => goTo(w.z, -w.side * .55, w.side > 0 ? -Math.PI / 2 : Math.PI / 2);
-  nav.onclick = e => { const b = e.target.closest('button'); if (!b) return; const c = L.cats[+b.dataset.i]; goTo(c.z0 + 3.2, 0, 0); };
+  const viewHome = () => { goTo(SHOW_HOME.z + 2.5, .55, -.42); st.tpitch = -.34; };
+  const viewWork = w => w.page ? viewHome() : goTo(w.z, -w.side * .55, w.side > 0 ? -Math.PI / 2 : Math.PI / 2);
+  nav.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('home' in b.dataset) { viewHome(); return; } const c = L.cats[+b.dataset.i]; goTo(c.z0 + 3.2, 0, 0); };
   const keys = new Set();
   const onKey = e => { if (!api.visible || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return; const k = e.key.toLowerCase(); if (e.type === 'keydown') keys.add(k); else keys.delete(k); };
   addEventListener('keydown', onKey); addEventListener('keyup', onKey);
@@ -291,7 +328,7 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
     wrap.classList.remove('drag'); const d = drag; drag = null; if (!d || d.moved > 6) return;
     const w = pick(e.clientX, e.clientY); if (!w) { // tap on the floor ahead: walk a few steps
       goTo(st.tz - 3 * Math.cos(st.tyaw), Math.max(-1.6, Math.min(1.6, st.tx - 3 * Math.sin(st.tyaw))), st.tyaw); return; }
-    const near = Math.abs(w.z - st.z) < 2.2 && Math.abs(st.x + w.side * .55) < 1.2;
+    const near = w.page ? st.z - w.z < 3.2 && st.z - w.z > -1.5 : Math.abs(w.z - st.z) < 2.2 && Math.abs(st.x + w.side * .55) < 1.2;
     if (near) openWork(w); else viewWork(w);
   });
 
@@ -324,6 +361,8 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
     // highlight the active category in the nav
     const ci = L.cats.findIndex(c => st.z <= c.z0 + 3.5 && st.z > c.z1); nav.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === ci));
     if (Math.abs(st.z + st.x + st.yaw + st.pitch - before) > 1e-5) dirty = 3;
+    // the model turns slowly while you stand near it; it stays still on phones to save the battery
+    if (!STILL && !PHONE && !box.classList.contains('on') && Math.abs(st.z - SHOW_HOME.z) < 6) { model.turn.rotation.y += dt * .12; dirty = Math.max(dirty, 1); }
   };
   const renderNow = () => { step(1 / 60); renderer.render(scene, camera); };
   const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); if (dirty > 0) { renderer.render(scene, camera); dirty--; } };

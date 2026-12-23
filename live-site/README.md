@@ -24,3 +24,13 @@ The live realevr.com is a Node app on the Asura hosting account (`/home/realevr/
 3. At the end of `frame()`: `composer ? composer.render() : renderer.render(scene,camera);` becomes `FX ? FX.render(dt) : renderer.render(scene,camera);`
 
 Then upload `hq-realism.js` to `public/`. No server restart is needed: `app.js` reads `index.html` on each request.
+
+## The 3D show home (23 December 2026)
+
+A model of a three-bedroom home stands on a plinth at the start of the gallery. Clicking it opens `/show-home/`, where visitors turn the home, tap a room and step into its 360° view. The home is RealEVR's own design, not a captured place, so it isn't counted in the 27 tours.
+
+To put it live, upload to `public/` in the Node app:
+
+1. The whole `show-home/` folder.
+2. `hq-gallery.js`, replacing the old one. This version also has the lighter phone renderer from 10 December, which isn't live yet.
+3. In `index.html`, change both `hq-gallery.js?v=3` to `hq-gallery.js?v=4`, so browsers fetch the new file.
