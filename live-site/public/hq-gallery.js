@@ -288,7 +288,7 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
 
   // ----- UI -----
   const bar = document.createElement('div'); bar.className = 'hqGBar';
-  bar.innerHTML = `<div><b>The RealEVR Gallery</b><small>${PROJECTS.length} real 360° tours · <span class="n">1</span> online</small></div><button type="button">3D studio</button>`;
+  bar.innerHTML = `<div><b>The RealEVR Gallery</b><small>${PROJECTS.length} real 360° tours · <span class="n">1</span> online</small></div>`;
   const nav = document.createElement('div'); nav.className = 'hqGNav';
   nav.innerHTML = L.cats.map((c, i) => `<button type="button" data-i="${i}">${esc(c.name)}</button>`).join('') + '<button type="button" data-home>3D show home</button>';
   const hint = document.createElement('div'); hint.className = 'hqGHint'; hint.textContent = 'Scroll or W/S to walk · drag to look · click a work to step inside';
@@ -373,6 +373,6 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
     hide() { api.visible = false; document.body.classList.remove('tourmode'); for (const el of [wrap, bar, nav, float, label]) el.style.display = 'none'; back.style.display = ''; cancelAnimationFrame(raf); onLeave?.(); },
     destroy() { api.hide(); clearInterval(piv); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('resize', resize); for (const el of [wrap, bar, nav, hint, label, float, box, back]) el.remove(); renderer.dispose(); },
   };
-  bar.querySelector('button').onclick = () => api.hide(); back.onclick = () => api.show();
+  back.onclick = () => api.show(); // 2026-12-16: no 3D studio button, gallery only
   api.show(); return api;
 }
