@@ -86,7 +86,7 @@ body.tourmode #hud{z-index:3}
   display:grid;place-items:center;color:var(--paper,#f4ede2);font:700 20px var(--display,sans-serif)}
 .hqP.me .ph{width:66px;height:66px}
 @keyframes hqBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@media (max-width:640px){.hqGBar small{display:none}.hqP .ph{width:44px;height:44px}.hqP.me .ph{width:50px;height:50px}.hqP i{display:none}.hqGNav{left:8px;right:8px;bottom:66px;transform:none;max-width:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.hqGNav::-webkit-scrollbar{display:none}.hqGNav button{flex:none;padding:13px 12px}.hqGCard button{padding:0 9px}.hqGBox .top{gap:8px;font-size:14px}.hqGBox .top>span:last-child{display:flex;flex:none}.hqGBox .top .full{display:none}}
+@media (max-width:640px){.hqGBar small{display:none}.hqP .ph{width:44px;height:44px}.hqP.me .ph{width:50px;height:50px}.hqP i{display:none}.hqGHint{top:132px;width:max-content;max-width:88vw;box-sizing:border-box;text-align:center}.hqGNav{left:8px;right:8px;bottom:66px;transform:none;max-width:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.hqGNav::-webkit-scrollbar{display:none}.hqGNav button{flex:none;padding:13px 12px}.hqGCard button{padding:0 9px}.hqGBox .top{gap:8px;font-size:14px}.hqGBox .top>span:last-child{display:flex;flex:none}.hqGBox .top .full{display:none}}
 @media (prefers-reduced-motion:reduce){.hqP{animation:none}.hqGMsg i{animation-duration:3s}}
 `;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -385,7 +385,8 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
     for (const w of L.works) if (!w.loaded && Math.abs(w.z - st.z) < (PHONE ? 9 : 16)) { w.loaded = true; loadImg(thumbURL(w.p[0])).then(img => { if (!img) return; const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; w.imgM.map = t; w.imgM.color.set(0xffffff); w.imgM.needsUpdate = true; dirty = 3; }); }
     paintCard();
     // highlight the active category in the nav
-    const ci = L.cats.findIndex(c => st.z <= c.z0 + 3.5 && st.z > c.z1);
+    let ci = shown ? L.cats.findIndex(c => c.name === shown.cat) : L.cats.length - 1;
+    if (!shown) while (ci >= 0 && st.z > L.cats[ci].z0 + 3.5) ci--; // the room you stand in, or the one whose doorway you face
     if (ci !== active) { // on phones the menu is one swipeable row, so keep the current room in view
       active = ci; nav.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === ci); if (i === ci) nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
     }
