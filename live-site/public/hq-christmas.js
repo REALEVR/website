@@ -163,11 +163,11 @@ export function decorate({ THREE, scene, L, HW, HH, phone = false }) {
   if (innerWidth < innerHeight) tree(1.95, L.cats[0].z0 - .5, 2.2); else tree(HW / 2 - .95, L.cats[0].z0 + 2.3, 2.5);
   tree(-1.75, L.end + .95, 2.4); // at the far end of the hall
 
-  // greeting on the entrance wall, set like the gallery's own lettering
+  // greeting hung just under the first room sign, clear of the title bar at the top of the screen
   const greet = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .361), new THREE.MeshBasicMaterial({ transparent: true, map: tex(1440, 200, (x, w, h) => {
     x.textAlign = 'center'; x.fillStyle = '#a81d29'; x.font = 'italic 600 104px Georgia,"Times New Roman",serif'; x.fillText('Merry Christmas from RealEVR', w / 2, h * .66);
   }) }));
-  if (innerWidth < innerHeight) greet.scale.setScalar(.8); greet.position.set(0, HH - .93, L.cats[0].z0 + 1.62); root.add(greet);
+  greet.position.set(0, HH - 1.6, L.cats[0].z0 + .03); root.add(greet);
 
   // ----- draw everything that was gathered -----
   const cone = new THREE.ConeGeometry(.011, 1, 3, 1, true); cone.translate(0, .5, 0);

@@ -253,12 +253,12 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   // ----- Christmas (1 Dec to 6 Jan): decorations and carols, see hq-christmas.js -----
   let xmas = null;
   const today = new Date(), forced = /[?&]xmas=([01])/.exec(location.search);
-  if (forced ? forced[1] === '1' : today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)) import('/hq-christmas.js?v=1').then(m => {
+  if (forced ? forced[1] === '1' : today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)) import('/hq-christmas.js?v=2').then(m => {
     window.HQXMAS = { play: m.makeMusic() };
     xmas = m.decorate({ THREE, scene, L, HW, HH, phone: PHONE }); api.xmas = xmas; dirty = 3;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'snd'; bar.append(b);
     const paint = () => { const on = window.HQSOUND?.on; b.textContent = on ? '♪ Music on' : '♪ Music off'; b.setAttribute('aria-pressed', String(!!on)); };
-    b.onclick = () => { window.HQSOUND?.toggle(); paint(); }; addEventListener('keyup', e => { if (e.key.toLowerCase() === 'm') paint(); }); paint();
+    b.onclick = () => { window.HQSOUND?.toggle(); paint(); }; addEventListener('keyup', e => { if (e.key.toLowerCase() === 'm') paint(); }); addEventListener('click', () => setTimeout(paint)); paint();
   }).catch(e => console.warn('Christmas layer off', e));
 
   // ----- UI -----

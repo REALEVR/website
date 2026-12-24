@@ -2,7 +2,7 @@
 
 `hq-christmas.js` and the matching lines in `hq-gallery.js` do the work. The home page needs three small edits:
 
-1. Load the new gallery script: `import('/hq-gallery.js?v=3')` becomes `import('/hq-gallery.js?v=4')`.
+1. Load the new gallery script: `import('/hq-gallery.js?v=3')` becomes `import('/hq-gallery.js?v=5')`.
 2. First line inside `function schedule(){` in the Sound block, so the carols replace the usual music while the season is on:
    ```js
    if(window.HQXMAS){ window.HQXMAS.play(ctx,musicBus); next=ctx.currentTime+.2; return; }
