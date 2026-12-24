@@ -65,6 +65,19 @@ body.tourmode #hud{z-index:3}
 .hqGBox .top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:linear-gradient(rgba(7,8,12,.85),rgba(7,8,12,0));color:var(--paper,#f4ede2);font:700 16px var(--display,sans-serif);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
 .hqGBox .top>*{pointer-events:auto}.hqGBox a,.hqGBox button{all:unset;cursor:pointer;background:var(--panel,rgba(12,14,20,.82));border:1px solid var(--line,rgba(255,236,210,.14));color:var(--paper,#f4ede2);padding:7px 10px;font:500 10px var(--mono,monospace);letter-spacing:.14em;margin-left:6px}
 .hqGBox a:hover,.hqGBox button:hover{border-color:var(--amber,#f2a541);color:var(--amber-2,#ffcf87)}
+.hqGBox button.big{background:var(--amber,#f2a541);border-color:var(--amber,#f2a541);color:var(--ink,#07080c)}.hqGBox button.big:hover{color:var(--ink,#07080c)}
+.hqGMsg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:70px 24px 24px;text-align:center;background:var(--ink,#07080c);color:var(--paper,#f4ede2);font:500 14px/1.6 var(--mono,monospace)}
+.hqGMsg.on{display:flex}.hqGMsg p{margin:0;max-width:44ch}.hqGMsg .acts{display:none;flex-wrap:wrap;gap:8px;justify-content:center}.hqGMsg.fail .acts{display:flex}.hqGMsg.fail i{display:none}
+.hqGMsg i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,236,210,.18);border-top-color:var(--amber,#f2a541);animation:hqSpin 1s linear infinite}
+@keyframes hqSpin{to{transform:rotate(360deg)}}
+.hqGCard{position:fixed;left:50%;transform:translateX(-50%);z-index:4;display:none;align-items:stretch;gap:6px;width:max-content;max-width:min(94vw,620px);background:var(--panel,rgba(12,14,20,.82));border:1px solid var(--line,rgba(255,236,210,.14));border-top:3px solid var(--amber,#f2a541);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:8px}
+.hqGCard.on{display:flex}
+.hqGCard button{all:unset;box-sizing:border-box;cursor:pointer;min-width:44px;min-height:44px;display:grid;place-items:center;text-align:center;padding:0 12px;border:1px solid var(--line,rgba(255,236,210,.14));color:var(--paper,#f4ede2);font:500 11px var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase}
+.hqGCard button:hover{border-color:var(--amber,#f2a541)}
+.hqGCard .go{background:var(--amber,#f2a541);border-color:var(--amber,#f2a541);color:var(--ink,#07080c)}
+.hqGCard .t{align-self:center;min-width:0;padding:0 8px;color:var(--paper,#f4ede2);font:700 16px var(--display,sans-serif);letter-spacing:.04em}
+.hqGCard .t small{display:block;color:var(--muted,#a59d90);font:500 10px var(--mono,monospace);letter-spacing:.1em;margin-top:2px}
+.hqGCard button:focus-visible,.hqGBox button:focus-visible,.hqGBox a:focus-visible,.hqGNav button:focus-visible{outline:2px solid var(--cyan,#5fe3ff);outline-offset:2px}
 .hqBack{all:unset;position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:4;cursor:pointer;background:var(--panel,rgba(12,14,20,.82));border:1px solid var(--amber,#f2a541);color:var(--amber-2,#ffcf87);font:500 10px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;padding:9px 13px}
 .hqFloat{position:fixed;right:16px;top:70px;z-index:4;display:flex;flex-direction:column;gap:14px;align-items:flex-end;pointer-events:none}
 .hqP{display:flex;align-items:center;gap:8px;animation:hqBob 3.2s ease-in-out infinite}
@@ -73,7 +86,8 @@ body.tourmode #hud{z-index:3}
   display:grid;place-items:center;color:var(--paper,#f4ede2);font:700 20px var(--display,sans-serif)}
 .hqP.me .ph{width:66px;height:66px}
 @keyframes hqBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-@media (max-width:640px){.hqGBar small{display:none}.hqP .ph{width:44px;height:44px}.hqP.me .ph{width:50px;height:50px}.hqP i{display:none}.hqGNav{bottom:66px;font-size:11px}}
+@media (max-width:640px){.hqGBar small{display:none}.hqP .ph{width:44px;height:44px}.hqP.me .ph{width:50px;height:50px}.hqP i{display:none}.hqGNav{left:8px;right:8px;bottom:66px;transform:none;max-width:none;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.hqGNav::-webkit-scrollbar{display:none}.hqGNav button{flex:none;padding:13px 12px}.hqGCard button{padding:0 9px}.hqGBox .top{gap:8px;font-size:14px}.hqGBox .top>span:last-child{display:flex;flex:none}.hqGBox .top .full{display:none}}
+@media (prefers-reduced-motion:reduce){.hqP{animation:none}.hqGMsg i{animation-duration:3s}}
 `;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const initials = n => (n || 'Guest').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
@@ -152,7 +166,7 @@ function build(THREE, scene, L) {
   const intro = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(THREE, 1040, 440, (x, w, h) => {
     x.fillStyle = '#1d1b18'; x.font = '600 76px system-ui,sans-serif'; x.fillText('The RealEVR Gallery', 0, 110);
     x.font = '30px system-ui,sans-serif'; x.fillStyle = '#6b655c';
-    ['Every space we have captured in 360°, hung room by room.', 'Walk the hall and click any work to step inside it.'].forEach((t, i) => x.fillText(t, 0, 200 + i * 46));
+    ['Every space we have captured in 360°, hung room by room.', 'Walk the hall and pick any work to step inside it.'].forEach((t, i) => x.fillText(t, 0, 200 + i * 46));
     x.font = '600 24px system-ui,sans-serif'; x.fillStyle = '#d98a26'; x.fillText(`${PROJECTS.length} TOURS · KAMPALA, UGANDA`, 0, 340);
   }) }));
   intro.rotation.y = Math.PI / 2; intro.position.set(-HW / 2 + .01, 1.85, -3.2); scene.add(intro);
@@ -201,7 +215,7 @@ function artwork(THREE, scene, w, glow, coneT) {
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch); x.fillStyle = '#1d1b18'; x.font = '600 30px system-ui,sans-serif';
     let t = w.p[1]; while (x.measureText(t).width > cw - 40 && t.length > 4) t = t.slice(0, -2); if (t !== w.p[1]) t += '…';
     x.fillText(t, 20, 58); x.font = '22px system-ui,sans-serif'; x.fillStyle = '#8a8378'; x.fillText(w.cat + ' · 360° tour', 20, 100);
-    x.fillStyle = '#d98a26'; x.font = '600 22px system-ui,sans-serif'; x.fillText('Click to step inside →', 20, 160);
+    x.fillStyle = '#d98a26'; x.font = '600 22px system-ui,sans-serif'; x.fillText('Step inside →', 20, 160);
   }) }));
   plaque.position.set(ART_W / 2 + .5, -ART_H / 2 + .02, .006);
   const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.2), new THREE.MeshBasicMaterial({ map: coneT, transparent: true, depthWrite: false, opacity: 1 }));
@@ -263,21 +277,47 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
 
   // ----- UI -----
   const bar = document.createElement('div'); bar.className = 'hqGBar';
-  bar.innerHTML = `<div><b>The RealEVR Gallery</b><small>${PROJECTS.length} real 360° tours · <span class="n">1</span> online</small></div><button type="button">3D studio</button>`;
+  bar.innerHTML = `<div><b>The RealEVR Gallery</b><small>${PROJECTS.length} real 360° tours · <span class="n">1</span> online</small></div>`;
+  const TOUCH = matchMedia('(pointer: coarse)').matches;
   const nav = document.createElement('div'); nav.className = 'hqGNav';
   nav.innerHTML = L.cats.map((c, i) => `<button type="button" data-i="${i}">${esc(c.name)}</button>`).join('');
-  const hint = document.createElement('div'); hint.className = 'hqGHint'; hint.textContent = 'Scroll or W/S to walk · drag to look · click a work to step inside';
+  const hint = document.createElement('div'); hint.className = 'hqGHint'; hint.textContent = TOUCH ? 'Tap the floor to walk · drag to look · tap a work' : 'Scroll or W/S to walk · drag to look · click a work';
   const label = document.createElement('div'); label.className = 'hqGLabel';
   const float = document.createElement('div'); float.className = 'hqFloat';
   const box = document.createElement('div'); box.className = 'hqGBox';
-  box.innerHTML = `<div class="in"><iframe allow="fullscreen; xr-spatial-tracking; gyroscope; accelerometer; autoplay" allowfullscreen></iframe><div class="top"><span class="t"></span><span><a target="_blank" rel="noopener">Open full page</a><button type="button">✕ Back to the gallery</button></span></div></div>`;
+  box.innerHTML = `<div class="in"><iframe allow="fullscreen; xr-spatial-tracking; gyroscope; accelerometer; autoplay" allowfullscreen></iframe><div class="hqGMsg" role="status"><i></i><p></p><div class="acts"><button type="button" class="big again">Try again</button><a class="proj" target="_blank" rel="noopener">See the project page</a></div></div><div class="top"><span class="t"></span><span><a class="full" target="_blank" rel="noopener">Open full page</a><button type="button" class="close">✕ Back to the gallery</button></span></div></div>`;
+  const card = document.createElement('div'); card.className = 'hqGCard';
+  card.innerHTML = '<button type="button" class="prev" aria-label="Previous work">‹</button><div class="t"></div><button type="button" class="go">Step inside</button><button type="button" class="next" aria-label="Next work">›</button>';
   const back = document.createElement('button'); back.type = 'button'; back.className = 'hqBack'; back.textContent = '↩ The RealEVR Gallery'; back.style.display = 'none';
-  document.body.append(wrap, bar, nav, hint, label, float, box, back);
+  document.body.append(wrap, bar, nav, card, hint, label, float, box, back);
   setTimeout(() => { hint.style.opacity = 0; }, 9000);
 
-  const openWork = w => { box.querySelector('iframe').src = tourURL(w.p[0]); box.querySelector('.t').textContent = w.p[1]; box.querySelector('a').href = '/projects/' + w.p[2]; box.classList.add('on'); window.HQSOUND?.duck(true); };
-  box.querySelector('button').onclick = () => { box.classList.remove('on'); box.querySelector('iframe').src = 'about:blank'; window.HQSOUND?.duck(false); };
-  box.onclick = e => { if (e.target === box) box.querySelector('button').onclick(); };
+  // The host sometimes answers a tour with an error or a "Bot Verification" page. Tours are on our own
+  // domain, so the frame can be read: say what happened and try again rather than show a bare 403.
+  const frame = box.querySelector('iframe'), msg = box.querySelector('.hqGMsg');
+  let open = null, tries = 0, timer = 0;
+  const say = (text, fail = false) => { msg.querySelector('p').textContent = text; msg.classList.add('on'); msg.classList.toggle('fail', fail); };
+  const load = () => { clearTimeout(timer); frame.src = 'about:blank'; frame.src = tourURL(open.p[0]); timer = setTimeout(() => say('This tour is taking a while. Your connection may be slow.', true), 45000); };
+  const frameState = () => {
+    try {
+      const d = frame.contentDocument; if (!d || d.URL === 'about:blank') return 'blank';
+      if (/bot verification/i.test(d.title)) return 'check';
+      return /^\s*(40[34]|429|50\d)\b/.test(d.title) ? 'error' : 'ok';
+    } catch { return 'ok'; } // another origin: nothing to read, so leave it alone
+  };
+  frame.addEventListener('load', () => {
+    if (!open) return; const s = frameState(); if (s === 'blank') return; clearTimeout(timer);
+    if (s === 'ok' || s === 'check') { msg.classList.remove('on'); return; } // the visitor has to see the check to pass it
+    if (tries++ < 1) { say('The tour did not open. Trying once more…'); timer = setTimeout(load, 4000); }
+    else say('This tour is not opening right now. Please try again in a minute.', true);
+  });
+  const openWork = w => { open = w; tries = 0; box.querySelector('.t').textContent = w.p[1]; for (const a of box.querySelectorAll('a')) a.href = '/projects/' + w.p[2]; say('Opening ' + w.p[1] + '…'); box.classList.add('on'); load(); window.HQSOUND?.duck(true); box.querySelector('.close').focus({ preventScroll: true }); };
+  const closeWork = () => { open = null; clearTimeout(timer); box.classList.remove('on'); msg.classList.remove('on'); frame.src = 'about:blank'; window.HQSOUND?.duck(false); };
+  box.querySelector('.close').onclick = closeWork;
+  box.querySelector('.again').onclick = () => { tries = 0; say('Opening ' + open.p[1] + '…'); load(); };
+  box.onclick = e => { if (e.target === box) closeWork(); };
+  const onEsc = e => { if (e.key === 'Escape' && open) { e.stopPropagation(); closeWork(); } };
+  addEventListener('keydown', onEsc, true);
 
   // ----- walking -----
   const st = { z: 0, x: 0, yaw: 0, pitch: -.02, tz: 0, tx: 0, tyaw: 0, tpitch: -.02 };
@@ -285,9 +325,20 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   const clampZ = z => Math.max(zMin, Math.min(zMax, z));
   const goTo = (z, x = 0, yaw = 0) => { st.tz = clampZ(z); st.tx = x; st.tyaw = yaw; st.tpitch = -.02; };
   const viewWork = w => goTo(w.z, -w.side * .55, w.side > 0 ? -Math.PI / 2 : Math.PI / 2);
+  // the work in front of you: its name, a clear way in, and the works on either side
+  let shown = null;
+  const facing = () => L.works.find(w => Math.abs(w.z - st.z) < 1.1 && Math.abs(st.x + w.side * .55) < .8 && -Math.sin(st.yaw) * w.side > .75) || null;
+  const placeCard = () => { card.style.bottom = Math.round(innerHeight - nav.getBoundingClientRect().top + 8) + 'px'; };
+  const paintCard = () => {
+    const w = open ? null : facing(); if (w === shown) return; shown = w; card.classList.toggle('on', !!w); if (!w) return;
+    const i = L.works.indexOf(w); card.querySelector('.t').innerHTML = `${esc(w.p[1])}<small>${i + 1} of ${L.works.length}</small>`; placeCard();
+  };
+  const stepWork = d => { if (shown) viewWork(L.works[(L.works.indexOf(shown) + d + L.works.length) % L.works.length]); };
+  card.querySelector('.go').onclick = () => { if (shown) openWork(shown); };
+  card.querySelector('.prev').onclick = () => stepWork(-1); card.querySelector('.next').onclick = () => stepWork(1);
   nav.onclick = e => { const b = e.target.closest('button'); if (!b) return; const c = L.cats[+b.dataset.i]; goTo(c.z0 + 3.2, 0, 0); };
   const keys = new Set();
-  const onKey = e => { if (!api.visible || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return; const k = e.key.toLowerCase(); if (e.type === 'keydown') keys.add(k); else keys.delete(k); };
+  const onKey = e => { if (!api.visible || open || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return; const k = e.key.toLowerCase(); if (e.type === 'keydown') keys.add(k); else keys.delete(k); };
   addEventListener('keydown', onKey); addEventListener('keyup', onKey);
   wrap.addEventListener('wheel', e => { e.preventDefault(); const f = new THREE.Vector3(-Math.sin(st.tyaw), 0, -Math.cos(st.tyaw)); st.tz = clampZ(st.tz + f.z * e.deltaY * .006); st.tx = Math.max(-1.6, Math.min(1.6, st.tx + f.x * e.deltaY * .006)); }, { passive: false });
   let drag = null; const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -296,7 +347,7 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   wrap.addEventListener('pointermove', e => {
     if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy)); if (drag.moved > 4) { wrap.classList.add('drag'); st.tyaw = drag.yaw + dx * .005; st.tpitch = Math.max(-.6, Math.min(.5, drag.pitch + dy * .004)); } return; }
     const w = pick(e.clientX, e.clientY); wrap.classList.toggle('hot', !!w);
-    if (w) { label.textContent = w.p[1] + ' · click to step inside'; label.style.left = e.clientX + 'px'; label.style.top = (e.clientY - 14) + 'px'; label.style.opacity = 1; } else label.style.opacity = 0;
+    if (w) { label.textContent = w.p[1] + (w === shown ? ' · click to step inside' : ' · click for a closer look'); label.style.left = e.clientX + 'px'; label.style.top = (e.clientY - 14) + 'px'; label.style.opacity = 1; } else label.style.opacity = 0;
   });
   wrap.addEventListener('pointerup', e => {
     wrap.classList.remove('drag'); const d = drag; drag = null; if (!d || d.moved > 6) return;
@@ -317,8 +368,8 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   drawPeople(); const piv = setInterval(drawPeople, 1000);
 
   // ----- loop -----
-  let dirty = 3, raf = 0, last = performance.now();
-  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 74 : 62; camera.updateProjectionMatrix(); dirty = 3; };
+  let active = -2, dirty = 3, raf = 0, last = performance.now();
+  const resize = () => { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 74 : 62; camera.updateProjectionMatrix(); if (shown) placeCard(); dirty = 3; };
   addEventListener('resize', resize); resize();
   const step = dt => {
     const f = (keys.has('w') || keys.has('arrowup') ? 1 : 0) - (keys.has('s') || keys.has('arrowdown') ? 1 : 0);
@@ -332,8 +383,12 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
     camera.rotation.set(st.pitch, st.yaw, 0, 'YXZ');
     // lazy-load the works close to you (slow connections first see the nearest)
     for (const w of L.works) if (!w.loaded && Math.abs(w.z - st.z) < (PHONE ? 9 : 16)) { w.loaded = true; loadImg(thumbURL(w.p[0])).then(img => { if (!img) return; const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; w.imgM.map = t; w.imgM.color.set(0xffffff); w.imgM.needsUpdate = true; dirty = 3; }); }
+    paintCard();
     // highlight the active category in the nav
-    const ci = L.cats.findIndex(c => st.z <= c.z0 + 3.5 && st.z > c.z1); nav.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', i === ci));
+    const ci = L.cats.findIndex(c => st.z <= c.z0 + 3.5 && st.z > c.z1);
+    if (ci !== active) { // on phones the menu is one swipeable row, so keep the current room in view
+      active = ci; nav.querySelectorAll('button').forEach((b, i) => { b.classList.toggle('on', i === ci); if (i === ci) nav.scrollTo({ left: b.offsetLeft - (nav.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
+    }
     if (Math.abs(st.z + st.x + st.yaw + st.pitch - before) > 1e-5) dirty = 3;
   };
   const renderNow = () => { step(1 / 60); renderer.render(scene, camera); };
@@ -341,10 +396,10 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
 
   const api = {
     visible: false, renderNow, state: st, works: L.works, cats: L.cats, goTo, viewWork,
-    show() { api.visible = true; document.body.classList.add('tourmode'); for (const el of [wrap, bar, nav, float]) el.style.display = ''; back.style.display = 'none'; resize(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); },
-    hide() { api.visible = false; document.body.classList.remove('tourmode'); for (const el of [wrap, bar, nav, float, label]) el.style.display = 'none'; back.style.display = ''; cancelAnimationFrame(raf); onLeave?.(); },
-    destroy() { api.hide(); clearInterval(piv); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('resize', resize); for (const el of [wrap, bar, nav, hint, label, float, box, back]) el.remove(); renderer.dispose(); },
+    show() { api.visible = true; document.body.classList.add('tourmode'); for (const el of [wrap, bar, nav, card, float]) el.style.display = ''; back.style.display = 'none'; resize(); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); },
+    hide() { api.visible = false; document.body.classList.remove('tourmode'); for (const el of [wrap, bar, nav, card, float, label]) el.style.display = 'none'; back.style.display = ''; cancelAnimationFrame(raf); onLeave?.(); },
+    destroy() { api.hide(); clearInterval(piv); removeEventListener('keydown', onKey); removeEventListener('keyup', onKey); removeEventListener('keydown', onEsc, true); clearTimeout(timer); removeEventListener('resize', resize); for (const el of [wrap, bar, nav, card, hint, label, float, box, back]) el.remove(); renderer.dispose(); },
   };
-  bar.querySelector('button').onclick = () => api.hide(); back.onclick = () => api.show();
+  back.onclick = () => api.show();
   api.show(); return api;
 }
