@@ -250,6 +250,17 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   const glow = glowTex(THREE), coneT = cone(THREE);
   const pickables = L.works.flatMap(w => artwork(THREE, scene, w, glow, coneT));
 
+  // ----- Christmas (1 Dec to 6 Jan): decorations and carols, see hq-christmas.js -----
+  let xmas = null;
+  const today = new Date(), forced = /[?&]xmas=([01])/.exec(location.search);
+  if (forced ? forced[1] === '1' : today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)) import('/hq-christmas.js?v=3').then(m => {
+    window.HQXMAS = { play: m.makeMusic() };
+    xmas = m.decorate({ THREE, scene, L, HW, HH, phone: PHONE }); api.xmas = xmas; dirty = 3;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'snd'; bar.append(b);
+    const paint = () => { const on = window.HQSOUND?.on; b.textContent = on ? '♪ Music on' : '♪ Music off'; b.setAttribute('aria-pressed', String(!!on)); };
+    b.onclick = () => { window.HQSOUND?.toggle(); paint(); }; addEventListener('keyup', e => { if (e.key.toLowerCase() === 'm') paint(); }); addEventListener('click', () => setTimeout(paint)); paint();
+  }).catch(e => console.warn('Christmas layer off', e));
+
   // ----- UI -----
   const bar = document.createElement('div'); bar.className = 'hqGBar';
   bar.innerHTML = `<div><b>The RealEVR Gallery</b><small>${PROJECTS.length} real 360° tours · <span class="n">1</span> online</small></div><button type="button">3D studio</button>`;
@@ -264,8 +275,8 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   document.body.append(wrap, bar, nav, hint, label, float, box, back);
   setTimeout(() => { hint.style.opacity = 0; }, 9000);
 
-  const openWork = w => { box.querySelector('iframe').src = tourURL(w.p[0]); box.querySelector('.t').textContent = w.p[1]; box.querySelector('a').href = '/projects/' + w.p[2]; box.classList.add('on'); };
-  box.querySelector('button').onclick = () => { box.classList.remove('on'); box.querySelector('iframe').src = 'about:blank'; };
+  const openWork = w => { box.querySelector('iframe').src = tourURL(w.p[0]); box.querySelector('.t').textContent = w.p[1]; box.querySelector('a').href = '/projects/' + w.p[2]; box.classList.add('on'); window.HQSOUND?.duck(true); };
+  box.querySelector('button').onclick = () => { box.classList.remove('on'); box.querySelector('iframe').src = 'about:blank'; window.HQSOUND?.duck(false); };
   box.onclick = e => { if (e.target === box) box.querySelector('button').onclick(); };
 
   // ----- walking -----
@@ -326,7 +337,7 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
     if (Math.abs(st.z + st.x + st.yaw + st.pitch - before) > 1e-5) dirty = 3;
   };
   const renderNow = () => { step(1 / 60); renderer.render(scene, camera); };
-  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); if (dirty > 0) { renderer.render(scene, camera); dirty--; } };
+  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); if (xmas && !box.classList.contains('on') && xmas.tick(now)) dirty = Math.max(dirty, 1); if (dirty > 0) { renderer.render(scene, camera); dirty--; } };
 
   const api = {
     visible: false, renderNow, state: st, works: L.works, cats: L.cats, goTo, viewWork,
