@@ -165,7 +165,9 @@ export function decorate({ THREE, scene, L, HW, HH, phone = false }) {
 
   // greeting hung just under the first room sign, clear of the title bar at the top of the screen
   const greet = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .361), new THREE.MeshBasicMaterial({ transparent: true, map: tex(1440, 200, (x, w, h) => {
-    x.textAlign = 'center'; x.fillStyle = '#a81d29'; x.font = 'italic 600 104px Georgia,"Times New Roman",serif'; x.fillText('Merry Christmas from RealEVR', w / 2, h * .66);
+    x.textAlign = 'center'; x.fillStyle = '#a81d29'; const t = 'Merry Christmas from RealEVR'; let px = 104;
+    do x.font = `italic 600 ${px}px Georgia,"Times New Roman",serif`; while (x.measureText(t).width > w - 60 && (px -= 2) > 40); // fonts differ between computers
+    x.fillText(t, w / 2, h * .64);
   }) }));
   greet.position.set(0, HH - 1.6, L.cats[0].z0 + .03); root.add(greet);
 

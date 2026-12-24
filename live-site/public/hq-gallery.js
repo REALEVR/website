@@ -253,7 +253,7 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   // ----- Christmas (1 Dec to 6 Jan): decorations and carols, see hq-christmas.js -----
   let xmas = null;
   const today = new Date(), forced = /[?&]xmas=([01])/.exec(location.search);
-  if (forced ? forced[1] === '1' : today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)) import('/hq-christmas.js?v=2').then(m => {
+  if (forced ? forced[1] === '1' : today.getMonth() === 11 || (today.getMonth() === 0 && today.getDate() <= 6)) import('/hq-christmas.js?v=3').then(m => {
     window.HQXMAS = { play: m.makeMusic() };
     xmas = m.decorate({ THREE, scene, L, HW, HH, phone: PHONE }); api.xmas = xmas; dirty = 3;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'snd'; bar.append(b);
