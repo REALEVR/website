@@ -6,4 +6,6 @@
    .gbtn-wrap:empty{min-height:64px}
    ```
 
-`hq-gallery.js` in this branch is the live `?v=6` file plus these changes and the lighter phone settings, so it can be uploaded whole. The "3D studio" button is already gone from the live file and is gone here too.
+Upload `hq-gallery.js` and `hq-christmas.js` together: the gallery now asks for `hq-christmas.js?v=4`.
+
+`hq-gallery.js` in this branch is the live `?v=6` file plus these changes, the product rooms and the lighter phone settings, so it can be uploaded whole. The "3D studio" button is already gone from the live file and is gone here too.

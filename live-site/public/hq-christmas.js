@@ -72,7 +72,8 @@ export function makeMusic() {
 const WARM = 0xffd48a, RED = 0xb3202c, GOLD = 0xd9a441;
 const rng = seed => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
-export function decorate({ THREE, scene, L, HW, HH, phone = false }) {
+// until: how far down the hall the garlands and wreaths go (phones stop early to stay light)
+export function decorate({ THREE, scene, L, HW, HH, phone = false, until = L.end }) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), rnd = rng(20261224), o = new THREE.Object3D(), up = V(0, 1, 0);
   const root = new THREE.Group(); root.name = 'christmas'; scene.add(root);
   const needles = [], bulbs = [], baubles = []; // gathered first, drawn as a handful of instanced meshes
@@ -108,8 +109,8 @@ export function decorate({ THREE, scene, L, HW, HH, phone = false }) {
   };
 
   // both walls: garland hung in swags above the pictures, a red bow where it is pinned
-  const swag = 3.1, y0 = 3.32, wx = HW / 2 - .09, zs = -.4, count = Math.floor((zs - (L.end + .4)) / swag);
-  const jambs = L.cats.map(c => c.z0 + 1);
+  const swag = 3.1, y0 = 3.32, wx = HW / 2 - .09, zs = -.4, count = Math.floor((zs - (until + .4)) / swag);
+  const jambs = L.cats.map(c => c.z0 + 1).filter(z => z > until);
   for (const s of [-1, 1]) for (let i = 0; i < count; i++) {
     const a = zs - i * swag, pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push(V(s * wx, y0 - .34 * 4 * u * (1 - u), a - u * swag)); }
     garland(pts, .85, .34);
