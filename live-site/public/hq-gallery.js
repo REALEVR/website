@@ -1,4 +1,4 @@
-// RealEVR HQ gallery: a colourful hallway under twinkle lights, where every 360° tour hangs as a lit artwork,
+// RealEVR HQ gallery: a bright white hallway under a twinkling night sky, where every 360° tour hangs as a lit artwork,
 // grouped by category like the rooms of an art gallery. Click a work to step inside the tour.
 // mountGallery({ THREE, me, others, online, onLeave }) -> { show(), hide(), visible, renderNow() }
 
@@ -57,7 +57,7 @@ body.tourmode #game,body.tourmode .vignette,body.tourmode .scan,body.tourmode #h
 body.tourmode #hud .tl,body.tourmode #hud .cross,body.tourmode #hud .banner,body.tourmode #hud .prompt,
 body.tourmode #hud .bl,body.tourmode #hud .progress,body.tourmode #hud .tr,body.tourmode #autoBtn,body.tourmode #hud .pad{display:none!important}
 body.tourmode #hud{z-index:3}
-.hqGal{position:fixed;inset:0;z-index:2;background:#221c33;touch-action:none;cursor:grab}
+.hqGal{position:fixed;inset:0;z-index:2;background:#f4f2ee;touch-action:none;cursor:grab}
 .hqGal.drag{cursor:grabbing}.hqGal.hot{cursor:pointer}
 .hqGal canvas{display:block;width:100%;height:100%}
 .hqGBar{position:fixed;left:14px;top:14px;z-index:4;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 120px);
@@ -106,15 +106,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const initials = n => (n || 'Guest').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
 const loadImg = src => new Promise(res => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 
-// a wall colour for every room, in hall order; no two neighbours alike
-const DUSK = 0x221c33, ENTRANCE = 0x4a3575;
-const WALLS = [0x1f7d86, 0xbd5a40, 0x3f8257, 0x4260ab, 0xc58430, 0x95384f, 0x764a9a, 0x1f7d86, 0xbd5a40, 0x764a9a, 0x3f8257, 0x4260ab, 0xc58430, 0x95384f, 0x1f7d86];
-
 // ---------- layout: categories in order, works alternating left / right ----------
 function layout() {
   const cats = []; for (const p of PROJECTS) { let c = cats.find(c => c.name === p[3]); if (!c) cats.push(c = { name: p[3], works: [] }); c.works.push(p); }
   for (const d of PRODUCTS) cats.push({ name: d[0], product: d, works: [[null, d[1], null, d[0]], [null, d[1], null, d[0]]] }); // two posters: what it is, what it includes
-  cats.forEach((c, i) => { c.color = WALLS[i % WALLS.length]; });
   let z = -ENTRY; const works = [];
   for (const c of cats) {
     c.z0 = z + 1.2; // where the hanging sign sits
@@ -165,9 +160,7 @@ function poster(THREE, w) {
 // ---------- the building ----------
 function build(THREE, scene, L) {
   const len = -L.end + ENTRY, zc = (L.end + 2) / 2;
-  const paint = color => new THREE.MeshStandardMaterial({ color, roughness: .9, envMapIntensity: .8 });
-  const rooms = [{ from: 2, color: ENTRANCE }, ...L.cats.map(c => ({ from: c.z0 + 1, color: c.color }))];
-  rooms.forEach((m, i) => { m.to = rooms[i + 1]?.from ?? L.end; m.mat = paint(m.color); });
+  const wallM = new THREE.MeshStandardMaterial({ color: 0xf6f4f0, roughness: .92 });
   const floorTex = canvasTex(THREE, 512, 512, (x, w, h) => { // pale oak planks
     x.fillStyle = '#c9b18c'; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 8; i++) { const y = i * h / 8; x.fillStyle = `hsl(33,${30 + (i * 7) % 10}%,${66 + (i * 13) % 8}%)`; x.fillRect(0, y + 1, w, h / 8 - 2);
@@ -175,12 +168,12 @@ function build(THREE, scene, L) {
       x.fillStyle = 'rgba(90,70,50,.18)'; x.fillRect(((i * 197) % w), y, 2, h / 8); }
   });
   floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping; floorTex.repeat.set(HW / 2.4, len / 2.4);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(HW, len), new THREE.MeshStandardMaterial({ map: floorTex, color: 0xd8b48c, roughness: .38, metalness: 0, envMapIntensity: .9 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(HW, len), new THREE.MeshStandardMaterial({ map: floorTex, roughness: .38, metalness: 0, envMapIntensity: .9 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, zc); scene.add(floor);
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HW, len), new THREE.MeshBasicMaterial({ color: 0x191a38 }) /* night sky for the ceiling stars */);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(HW, len), new THREE.MeshBasicMaterial({ color: 0x0a0f2c, fog: false }) /* the sky in hq-twinkle.js sits just under this */);
   ceil.rotation.x = Math.PI / 2; ceil.position.set(0, HH, zc); scene.add(ceil);
   for (const s of [-1, 1]) {
-    for (const m of rooms) { const w = new THREE.Mesh(new THREE.PlaneGeometry(m.from - m.to, HH), m.mat); w.rotation.y = -s * Math.PI / 2; w.position.set(s * HW / 2, HH / 2, (m.from + m.to) / 2); scene.add(w); }
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(len, HH), wallM); w.rotation.y = -s * Math.PI / 2; w.position.set(s * HW / 2, HH / 2, zc); scene.add(w);
     // white skirting and a shadow gap at the floor
     const sk = new THREE.Mesh(new THREE.BoxGeometry(.02, .12, len), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6 })); sk.position.set(s * (HW / 2 - .01), .06, zc); scene.add(sk);
     // cove light: a glowing reveal where wall meets ceiling
@@ -191,12 +184,8 @@ function build(THREE, scene, L) {
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(len, .5), new THREE.MeshBasicMaterial({ map: canvasTex(THREE, 4, 64, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(60,50,40,.22)'); g.addColorStop(1, 'rgba(60,50,40,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), transparent: true, depthWrite: false }));
     sh.rotation.x = -Math.PI / 2; sh.rotation.z = s > 0 ? Math.PI / 2 : -Math.PI / 2; sh.position.set(s * (HW / 2 - .25), .004, zc); scene.add(sh);
   }
-  // two continuous linear light slots in the ceiling, and their reflection-friendly glow
-  for (const x of [-1.1, 1.1]) {
-    const slot = new THREE.Mesh(new THREE.PlaneGeometry(.09, len - 1), new THREE.MeshBasicMaterial({ color: 0xffffff })); slot.rotation.x = Math.PI / 2; slot.position.set(x, HH - .002, zc); scene.add(slot);
-  }
   // end walls: entrance (behind you) and a bright far wall with the RealEVR mark
-  const back = new THREE.Mesh(new THREE.PlaneGeometry(HW, HH), rooms[0].mat); back.position.set(0, HH / 2, 2); back.rotation.y = Math.PI; scene.add(back);
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(HW, HH), wallM); back.position.set(0, HH / 2, 2); back.rotation.y = Math.PI; scene.add(back);
   const far = new THREE.Mesh(new THREE.PlaneGeometry(HW, HH), new THREE.MeshBasicMaterial({ map: canvasTex(THREE, 1024, 736, (x, w, h) => {
     const g = x.createRadialGradient(w / 2, h * .45, 20, w / 2, h * .45, w * .7); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#ebe6de'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     x.fillStyle = '#1d1b18'; x.textAlign = 'center'; x.font = '600 64px system-ui,sans-serif'; x.fillText('RealEVR', w / 2, h * .45);
@@ -205,10 +194,10 @@ function build(THREE, scene, L) {
   far.position.set(0, HH / 2, L.end); scene.add(far);
   // entrance lettering on the first stretch of wall
   const intro = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), new THREE.MeshBasicMaterial({ transparent: true, map: canvasTex(THREE, 1040, 440, (x, w, h) => {
-    x.fillStyle = '#fff6e6'; x.font = '600 76px system-ui,sans-serif'; x.fillText('The RealEVR Gallery', 0, 110);
-    x.font = '30px system-ui,sans-serif'; x.fillStyle = '#e2d8ee';
+    x.fillStyle = '#1d1b18'; x.font = '600 76px system-ui,sans-serif'; x.fillText('The RealEVR Gallery', 0, 110);
+    x.font = '30px system-ui,sans-serif'; x.fillStyle = '#6b655c';
     ['Every space we have captured in 360°, hung room by room.', 'Walk the hall and pick any work to step inside it.'].forEach((t, i) => x.fillText(t, 0, 200 + i * 46));
-    x.font = '600 24px system-ui,sans-serif'; x.fillStyle = '#ffc56b'; x.fillText(`${PROJECTS.length} TOURS · ${PRODUCTS.length} PRODUCTS · KAMPALA, UGANDA`, 0, 340);
+    x.font = '600 24px system-ui,sans-serif'; x.fillStyle = '#d98a26'; x.fillText(`${PROJECTS.length} TOURS · ${PRODUCTS.length} PRODUCTS · KAMPALA, UGANDA`, 0, 340);
   }) }));
   intro.rotation.y = Math.PI / 2; intro.position.set(-HW / 2 + .01, 1.85, -3.2); scene.add(intro);
 }
@@ -233,7 +222,7 @@ function room(THREE, scene, c) {
   const z = c.z0 + 1.0;
   for (const s of [-1, 1]) { const jamb = new THREE.Mesh(new THREE.BoxGeometry(.55, HH, .5), white); jamb.position.set(s * (HW / 2 - .275), HH / 2, z); scene.add(jamb); }
   const lintel = new THREE.Mesh(new THREE.BoxGeometry(HW, .5, .5), white); lintel.position.set(0, HH - .25, z); scene.add(lintel);
-  const bench = new THREE.Group(); const oak = new THREE.MeshStandardMaterial({ color: 0x5f3d26, roughness: .55 }), blk = new THREE.MeshStandardMaterial({ color: 0x24211d, roughness: .5 });
+  const bench = new THREE.Group(); const oak = new THREE.MeshStandardMaterial({ color: 0xa57a4e, roughness: .55 }), blk = new THREE.MeshStandardMaterial({ color: 0x24211d, roughness: .5 });
   const top = new THREE.Mesh(new THREE.BoxGeometry(1.7, .07, .5), oak); top.position.y = .44; bench.add(top);
   for (const sx of [-.7, .7]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(.05, .42, .42), blk); leg.position.set(sx, .21, 0); bench.add(leg); }
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .9), new THREE.MeshBasicMaterial({ map: glowTex(THREE, 'rgba(70,55,40,.35)'), transparent: true, depthWrite: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = .003; bench.add(sh);
@@ -259,7 +248,7 @@ function artwork(THREE, scene, w, glow, coneT) {
     x.fillStyle = '#d98a26'; x.font = '600 22px system-ui,sans-serif'; x.fillText(w.product ? 'See details →' : 'Step inside →', 20, 160);
   }) }));
   plaque.position.set(ART_W / 2 + .5, -ART_H / 2 + .02, .006);
-  const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.2), new THREE.MeshBasicMaterial({ map: coneT, color: 0xffdfae, transparent: true, depthWrite: false, opacity: .62 }));
+  const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.2), new THREE.MeshBasicMaterial({ map: coneT, transparent: true, depthWrite: false, opacity: 1 }));
   wash.position.set(0, .55, -.022);
   const lamp = new THREE.Mesh(new THREE.BoxGeometry(.7, .03, .06), new THREE.MeshStandardMaterial({ color: 0x1b1916, roughness: .4 })); lamp.position.set(0, ART_H / 2 + .4, .16);
   const arm = new THREE.Mesh(new THREE.BoxGeometry(.015, .015, .16), lamp.material); arm.position.set(0, ART_H / 2 + .4, .08);
@@ -291,8 +280,8 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, PHONE ? 1.25 : 1.75)); renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   wrap.appendChild(renderer.domElement);
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(DUSK);
-  scene.fog = new THREE.Fog(DUSK, 16, 48);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf4f2ee);
+  scene.fog = new THREE.Fog(0xf4f2ee, 18, 46);
   const camera = new THREE.PerspectiveCamera(62, 1, .05, PHONE ? 48 : 80);
   // bright, soft, gallery-white light: a studio environment plus a warm fill
   import('three/addons/environments/RoomEnvironment.js').then(({ RoomEnvironment }) => {
@@ -305,9 +294,9 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   const glow = glowTex(THREE), coneT = cone(THREE);
   const pickables = L.works.flatMap(w => artwork(THREE, scene, w, glow, coneT));
 
-  // ----- twinkle lights, all year round: see hq-twinkle.js -----
+  // ----- the night-sky ceiling, all year round: see hq-twinkle.js -----
   let lights = null;
-  import('/hq-twinkle.js?v=1').then(m => { lights = m.twinkle({ THREE, scene, L, HW, HH, phone: PHONE }); resize(); }).catch(e => console.warn('Twinkle lights off', e));
+  import('/hq-twinkle.js?v=1').then(m => { lights = m.twinkle({ THREE, scene, L, HW, HH, phone: PHONE }); resize(); }).catch(e => console.warn('Night sky off', e));
 
   // ----- Christmas (1 Dec to 6 Jan): decorations and carols, see hq-christmas.js -----
   let xmas = null;
@@ -441,7 +430,7 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
     if (Math.abs(st.z + st.x + st.yaw + st.pitch - before) > 1e-5) dirty = 3;
   };
   const renderNow = () => { step(1 / 60); renderer.render(scene, camera); };
-  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); if (!open && [lights?.tick(now), xmas?.tick(now)].includes(true)) dirty = Math.max(dirty, 1); if (dirty > 0) { renderer.render(scene, camera); dirty--; } };
+  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; step(dt); if (!open && [lights?.tick(now, st.z), xmas?.tick(now)].includes(true)) dirty = Math.max(dirty, 1); if (dirty > 0) { renderer.render(scene, camera); dirty--; } };
 
   const api = {
     visible: false, renderNow, state: st, works: L.works, cats: L.cats, goTo, viewWork,
