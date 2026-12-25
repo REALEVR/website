@@ -234,32 +234,91 @@ function room(THREE, scene, c) {
   pot.position.set((c.works.length % 2 ? 1 : -1) * (HW / 2 - .45), 0, c.z0 + .25); scene.add(pot);
 }
 
+// ---------- picture frames: a mitred moulding with a gilded edge and slip, a bevelled mount and a brass picture light ----------
+// Everything here is made once and shared by every work, so a frame costs no more to draw than a plain box did.
+const MAT = .13, FRAME = .14; // width of the white mount, width of the moulding
+function frameKit(THREE) {
+  const a = ART_W / 2 + MAT, b = ART_H / 2 + MAT;
+  // bands: [from, to] pairs of [distance out from the opening, height off the wall], swept round the four sides and mitred
+  const moulding = (bands, extra = []) => {
+    const pos = [], nor = [], uv = [], v = (p, n, u) => { pos.push(...p); nor.push(...n); uv.push(...u); };
+    for (const [[d0, h0], [d1, h1]] of bands) {
+      const l = Math.hypot(d1 - d0, h1 - h0) || 1, nd = -(h1 - h0) / l, nh = (d1 - d0) / l;
+      for (let k = 0; k < 4; k++) {
+        const flat = k % 2 === 0, sg = k < 2 ? 1 : -1; // top, right, bottom, left
+        const P = (d, h, e) => flat ? [sg * e * (a + d), sg * (b + d), h] : [sg * (a + d), -sg * e * (b + d), h];
+        const n = flat ? [0, sg * nd, nh] : [sg * nd, 0, nh], U = (d, e) => [e * ((flat ? a : b) + d) * .8 + k * .37, d / FRAME];
+        const A = P(d0, h0, -1), B = P(d0, h0, 1), C = P(d1, h1, 1), D = P(d1, h1, -1);
+        v(A, n, U(d0, -1)); v(B, n, U(d0, 1)); v(C, n, U(d1, 1)); v(A, n, U(d0, -1)); v(C, n, U(d1, 1)); v(D, n, U(d1, -1));
+      }
+    }
+    for (const g0 of extra) { const g = g0.index ? g0.toNonIndexed() : g0; pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); uv.push(...g.attributes.uv.array); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return g;
+  };
+  const line = p => p.slice(1).map((q, i) => [p[i], q]);
+  const F = FRAME, top = ART_H / 2 + MAT + FRAME;
+  // wood: a scooped cove rising from the gilded slip to the outer edge, then the side back to the wall
+  const wood = moulding([...line([[.024, .046], [.036, .047], [.05, .053], [.064, .065], [.076, .08], [.084, .092]]), ...line([[F, .082], [F, -.03]])]);
+  // gilding: the slip round the mount, the rounded outer edge, and the picture light with its two arms
+  const at = (g, x, y, z, rz = 0, rx = 0) => { g.rotateX(rx); g.rotateZ(rz); g.translate(x, y, z); return g; };
+  const lampY = top + .13;
+  const gilt = moulding([...line([[0, .027], [.004, .042], [.012, .049], [.02, .049], [.024, .046]]), ...line([[.084, .092], [.092, .101], [.104, .106], [.122, .106], [.133, .099], [F, .082]])], [
+    at(new THREE.CylinderGeometry(.024, .024, .86, 12), 0, lampY, .2, Math.PI / 2),
+    at(new THREE.SphereGeometry(.027, 10, 6), -.43, lampY, .2), at(new THREE.SphereGeometry(.027, 10, 6), .43, lampY, .2),
+    ...[-.22, .22].map(x => at(new THREE.CylinderGeometry(.007, .007, .24, 6), x, lampY - .012, .085, 0, Math.PI / 2 - .1)),
+  ]);
+  const grain = canvasTex(THREE, 512, 64, (x, w, h) => {
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { const y = Math.random() * h, m = 1 + Math.round(Math.random() * 2); x.strokeStyle = `rgba(40,18,6,${.06 + Math.random() * .2})`; x.lineWidth = .5 + Math.random() * 1.4; x.beginPath(); for (let u = 0; u <= w; u += 16) x.lineTo(u, y + Math.sin(u / w * Math.PI * 2 * m + i) * 1.6); x.stroke(); }
+  }); grain.wrapS = grain.wrapT = THREE.RepeatWrapping;
+  // the mount: off-white card with a bevelled window and the soft shadow the frame throws on it
+  const mw = ART_W + MAT * 2, mh = ART_H + MAT * 2;
+  const mount = canvasTex(THREE, 1024, Math.round(1024 * mh / mw), (x, w, h) => {
+    const k = w / mw, m = MAT * k; x.fillStyle = '#fbf9f4'; x.fillRect(0, 0, w, h);
+    const edge = (x0, y0, x1, y1, o) => { const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(70,52,34,${o})`); g.addColorStop(1, 'rgba(70,52,34,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+    edge(0, 0, 0, m * .8, .42); edge(0, 0, m * .45, 0, .2); edge(w, 0, w - m * .45, 0, .2); edge(0, h, 0, h - m * .3, .1);
+    x.strokeStyle = 'rgba(196,150,74,.75)'; x.lineWidth = 2; x.strokeRect(m * .58, m * .58, w - m * 1.16, h - m * 1.16); // a fine gold ruled line
+    const c = 7, q = (col, ...p) => { x.fillStyle = col; x.beginPath(); p.forEach(([X, Y]) => x.lineTo(X, Y)); x.fill(); }, X = w - m, Y = h - m;
+    q('#cfc6b6', [m - c, m - c], [X + c, m - c], [X, m], [m, m]); q('#ded6c8', [m - c, m - c], [m, m], [m, Y], [m - c, Y + c]);
+    q('#ffffff', [m - c, Y + c], [m, Y], [X, Y], [X + c, Y + c]); q('#efe9de', [X + c, m - c], [X, m], [X, Y], [X + c, Y + c]);
+  });
+  // the shadow of the whole frame on the wall, falling a little downwards
+  const sw = mw + F * 2 + .5, sh = mh + F * 2 + .5;
+  const shade = canvasTex(THREE, 256, Math.round(256 * sh / sw), (x, w, h) => { const p = .25 / sw * w; x.shadowColor = 'rgba(58,42,28,.62)'; x.shadowBlur = p * .85; x.shadowOffsetX = w * 2; x.fillStyle = '#000'; x.fillRect(p - w * 2, p, w - p * 2, h - p * 2); });
+  const std = o => new THREE.MeshStandardMaterial(o);
+  return {
+    top, wood, gilt, goldM: std({ color: 0xe8b765, metalness: .8, roughness: .34, emissive: 0x5a3a10, emissiveIntensity: .55 }),
+    walnutM: std({ color: 0x7d4b2b, map: grain, roughness: .42 }), ebonyM: std({ color: 0x17161b, roughness: .28 }), // tours in walnut, products in black lacquer
+    mountG: new THREE.PlaneGeometry(mw, mh), mountM: new THREE.MeshBasicMaterial({ map: mount, toneMapped: false }),
+    shadeG: new THREE.PlaneGeometry(sw, sh), shadeM: new THREE.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false }),
+  };
+}
+
 // a framed, lit work with a small plaque
-function artwork(THREE, scene, w, glow, coneT) {
+function artwork(THREE, scene, w, glow, coneT, K) {
   const g = new THREE.Group(); const s = w.side;
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(ART_W + .3, ART_H + .3, .045), new THREE.MeshStandardMaterial({ color: 0x2a2520, roughness: .5 }));
-  const mat = new THREE.Mesh(new THREE.PlaneGeometry(ART_W + .26, ART_H + .26), new THREE.MeshStandardMaterial({ color: 0xfbfaf7, roughness: .95 })); mat.position.z = .026;
-  const imgM = new THREE.MeshBasicMaterial({ color: 0xd8d4cc });
+  const frame = new THREE.Mesh(K.wood, w.product ? K.ebonyM : K.walnutM), gilt = new THREE.Mesh(K.gilt, K.goldM);
+  const mat = new THREE.Mesh(K.mountG, K.mountM); mat.position.z = .026;
+  const shade = new THREE.Mesh(K.shadeG, K.shadeM); shade.position.set(0, -.05, -.02); shade.renderOrder = 1;
+  const imgM = new THREE.MeshBasicMaterial({ color: 0xd8d4cc, toneMapped: false }); // photos keep their own colours
   const img = new THREE.Mesh(new THREE.PlaneGeometry(ART_W, ART_H), imgM); img.position.z = .028;
   const plaque = new THREE.Mesh(new THREE.PlaneGeometry(.5, .2), new THREE.MeshBasicMaterial({ map: canvasTex(THREE, 500, 200, (x, cw, ch) => {
-    x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch); x.fillStyle = '#1d1b18'; x.font = '600 30px system-ui,sans-serif';
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch); x.fillStyle = '#c9984a'; x.fillRect(0, 0, 6, ch); x.fillStyle = '#1d1b18'; x.font = '600 30px system-ui,sans-serif';
     let t = w.p[1]; while (x.measureText(t).width > cw - 40 && t.length > 4) t = t.slice(0, -2); if (t !== w.p[1]) t += '…';
     x.fillText(t, 20, 58); x.font = '22px system-ui,sans-serif'; x.fillStyle = '#8a8378'; x.fillText(w.product ? 'RealEVR product' : w.cat + ' · 360° tour', 20, 100);
     x.fillStyle = '#d98a26'; x.font = '600 22px system-ui,sans-serif'; x.fillText(w.product ? 'See details →' : 'Step inside →', 20, 160);
   }) }));
-  plaque.position.set(ART_W / 2 + .5, -ART_H / 2 + .02, .006);
+  plaque.position.set(ART_W / 2 + MAT + FRAME + .36, -ART_H / 2 + .02, .006);
   const wash = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.2), new THREE.MeshBasicMaterial({ map: coneT, transparent: true, depthWrite: false, opacity: 1 }));
   wash.position.set(0, .55, -.022);
-  const lamp = new THREE.Mesh(new THREE.BoxGeometry(.7, .03, .06), new THREE.MeshStandardMaterial({ color: 0x1b1916, roughness: .4 })); lamp.position.set(0, ART_H / 2 + .4, .16);
-  const arm = new THREE.Mesh(new THREE.BoxGeometry(.015, .015, .16), lamp.material); arm.position.set(0, ART_H / 2 + .4, .08);
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.1), new THREE.MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false, opacity: .55 }));
   pool.rotation.x = -Math.PI / 2; pool.position.set(0, -ART_Y + .006, .55);
-  g.add(wash, frame, mat, img, plaque, lamp, arm, pool);
+  g.add(wash, shade, frame, gilt, mat, img, plaque, pool);
   g.position.set(s * (HW / 2 - .03), ART_Y, w.z); g.rotation.y = -s * Math.PI / 2;
   scene.add(g);
-  img.userData.work = w; frame.userData.work = w; mat.userData.work = w;
+  img.userData.work = w; frame.userData.work = w; gilt.userData.work = w; mat.userData.work = w;
   w.group = g; w.img = img; w.imgM = imgM; w.loaded = false;
-  return [img, frame, mat];
+  return [img, frame, gilt, mat];
 }
 
 function bubble(p, i) {
@@ -291,8 +350,8 @@ export function mountGallery({ THREE, me = () => ({}), others = () => [], online
   const dl = new THREE.DirectionalLight(0xfff3e2, .6); dl.position.set(.5, 4, 1); scene.add(dl);
   build(THREE, scene, L);
   L.cats.forEach(c => { catSign(THREE, scene, c); room(THREE, scene, c); });
-  const glow = glowTex(THREE), coneT = cone(THREE);
-  const pickables = L.works.flatMap(w => artwork(THREE, scene, w, glow, coneT));
+  const glow = glowTex(THREE), coneT = cone(THREE), K = frameKit(THREE);
+  const pickables = L.works.flatMap(w => artwork(THREE, scene, w, glow, coneT, K));
 
   // ----- the night-sky ceiling, all year round: see hq-twinkle.js -----
   let lights = null;
