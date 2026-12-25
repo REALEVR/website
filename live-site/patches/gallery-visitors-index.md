@@ -6,6 +6,6 @@
    .gbtn-wrap:empty{min-height:64px}
    ```
 
-Upload `hq-gallery.js` and `hq-christmas.js` together: the gallery now asks for `hq-christmas.js?v=4`.
+Upload `hq-gallery.js`, `hq-christmas.js` and the new `hq-twinkle.js` together: the gallery asks for `hq-christmas.js?v=4` and `hq-twinkle.js?v=1`.
 
 `hq-gallery.js` in this branch is the live `?v=6` file plus these changes, the product rooms and the lighter phone settings, so it can be uploaded whole. The "3D studio" button is already gone from the live file and is gone here too.
